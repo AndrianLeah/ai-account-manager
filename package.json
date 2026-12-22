@@ -6,6 +6,7 @@
     "dev": "tauri dev",
     "build": "tauri build",
     "design": "node design/build.mjs",
+    "pictures": "playwright test -c design/pictures/playwright.config.js",
     "lint": "eslint .",
     "format": "prettier --write . && cargo fmt --manifest-path src-tauri/Cargo.toml",
     "format:check": "prettier --check . && cargo fmt --manifest-path src-tauri/Cargo.toml --check",

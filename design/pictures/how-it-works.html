@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>How it works</title>
+    <link rel="stylesheet" href="../../ui/styles/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--page);
+      }
+      main {
+        display: grid;
+        grid-template-columns: 200px 40px 260px 40px 1fr;
+        gap: 20px 16px;
+        align-items: center;
+        box-sizing: border-box;
+        width: 1000px;
+        padding: 28px 36px 36px;
+        background: var(--page);
+        color: var(--text);
+        font:
+          14px/1.45 'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      b {
+        display: block;
+        font-weight: 600;
+      }
+      small {
+        color: var(--quiet);
+        font-size: 13px;
+      }
+      svg {
+        width: 40px;
+        fill: none;
+        stroke: var(--quiet);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .account {
+        position: relative;
+        height: 150px;
+        padding: 14px 16px;
+        border-radius: 24px;
+        box-sizing: border-box;
+        color: #1d1715;
+        overflow: hidden;
+      }
+      .account b {
+        font-size: 16px;
+      }
+      .account img {
+        position: absolute;
+        right: 6px;
+        bottom: 0;
+        width: 112px;
+      }
+      .folder,
+      .window {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      .folder {
+        position: relative;
+        padding: 18px;
+        border-top-left-radius: 0;
+      }
+      .folder::before {
+        content: '';
+        position: absolute;
+        top: -14px;
+        left: -1px;
+        width: 88px;
+        height: 13px;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        background: var(--surface);
+      }
+      .window {
+        overflow: hidden;
+      }
+      .window header {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        color: var(--quiet);
+        font-size: 13px;
+      }
+      .window header::before {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--good);
+      }
+      .window div {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 18px 14px;
+      }
+      .window img {
+        width: 48px;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h2>1. You choose an account</h2>
+      <span></span>
+      <h2>2. It has a folder of its own</h2>
+      <span></span>
+      <h2>3. The app opens with that account</h2>
+
+      <div class="account" style="background: #6fb5ae">
+        <b>Work</b>Claude<img src="../../ui/avatars/fox.svg" alt="" />
+      </div>
+      <svg viewBox="0 0 40 20"><path d="M2 10h35M29 3l8 7-8 7" /></svg>
+      <div class="folder"><b>Work's folder</b><small>Only this account's sign-in and settings.</small></div>
+      <svg viewBox="0 0 40 20"><path d="M2 10h35M29 3l8 7-8 7" /></svg>
+      <div class="window">
+        <header>Claude</header>
+        <div>
+          <img src="../../ui/avatars/fox.svg" alt="" style="background: #6fb5ae" />
+          <span><b>Signed in as Work</b><small>In a window of its own.</small></span>
+        </div>
+      </div>
+
+      <div class="account" style="background: #7fadd9">
+        <b>Personal</b>Claude<img src="../../ui/avatars/cat.svg" alt="" />
+      </div>
+      <svg viewBox="0 0 40 20"><path d="M2 10h35M29 3l8 7-8 7" /></svg>
+      <div class="folder"><b>Personal's folder</b><small>Only this account's sign-in and settings.</small></div>
+      <svg viewBox="0 0 40 20"><path d="M2 10h35M29 3l8 7-8 7" /></svg>
+      <div class="window">
+        <header>Claude</header>
+        <div>
+          <img src="../../ui/avatars/cat.svg" alt="" style="background: #7fadd9" />
+          <span><b>Signed in as Personal</b><small>Open at the same time as the other.</small></span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

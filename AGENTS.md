@@ -43,6 +43,8 @@ The rules, which `tests/unit/design.test.js` checks:
 - The hermit crab is always the full engraving. The simpler drawings are only for very small sizes, such as 20 px in the bar.
 - The coral of the icon is only for what is about the program itself (`.ours`): the card for the first account and the one about the program in Settings.
 
+`npm run pictures` takes the README's pictures again, from the real window with accounts that don't exist. Run it after a change that shows in them.
+
 `node design/avatars/build.mjs` draws the avatars again with VectorCraft, and `node design/icon/build.mjs` the icon, whose drawing is `design/icon/icon.vectorcraft`, with its copies for the window in `ui/icon`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` or `ui/icon` by hand.
 
 The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git lfs install` once to get them.

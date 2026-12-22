@@ -1,18 +1,36 @@
 # AI Account Manager
 
-Opens Claude Desktop and Codex with the account you choose, several at the same time: work in one window, personal in another.
+**Use several Claude or Codex accounts on one computer, at the same time.** Work in one window, personal in another, without signing out.
 
-Each account gets a folder of its own, where the app keeps that account's sign-in and settings. You sign in once per account.
-
-Each one also gets a face: a character, an abstract picture or its initials, on any colour you like.
-
-![The 56 avatars](design/avatars/avatars.webp)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/pictures/accounts-dark.webp">
+  <img alt="The window of AI Account Manager, with six accounts as coloured cards. Three of them are running." src="design/pictures/accounts-light.webp" width="800">
+</picture>
 
 _Unofficial: not made or approved by Anthropic or OpenAI. It relies on how their apps work today, so an update of theirs may break it._
 
+## Why
+
+Claude Desktop and Codex remember one account. To use another, you have to sign out and sign in again, every time.
+
+With this program you sign in **once** per account. After that, one click opens the account you want.
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/pictures/how-it-works-dark.webp">
+  <img alt="You choose an account, it has a folder of its own, and the app opens with that account. Work and Personal are open at the same time." src="design/pictures/how-it-works-light.webp" width="800">
+</picture>
+
+1. Each account has **a folder of its own** on your computer.
+2. When you choose an account, the program starts Claude or Codex and tells it which folder to use.
+3. The app finds that account's sign-in there, and opens in **a window of its own**.
+
+The program never sees your password or your sign-in. Only Claude and Codex do, as always.
+
 ## Install
 
-Download the installer for your system from the latest release:
+Download the file for your computer from the [latest release](../../releases/latest) and open it:
 
 | System                          | File        |
 | ------------------------------- | ----------- |
@@ -24,12 +42,69 @@ Download the installer for your system from the latest release:
 
 The installers aren't signed with a paid certificate, so the system warns you the first time. On Windows choose **More info**, then **Run anyway**. On a Mac, open **System Settings**, then **Privacy & Security**, and choose **Open Anyway**.
 
+What it can open:
+
 |        | Windows                  | macOS | Linux                         |
 | ------ | ------------------------ | ----- | ----------------------------- |
 | Claude | from the Microsoft Store | yes   | yes (Debian and Ubuntu, beta) |
 | Codex  | from the Microsoft Store | yes   | there is no desktop app       |
 
+## How to use it
+
+### 1. Add an account
+
+The account you already use is on the list from the start. To add another, choose **New account**, give it a name and a face, and press **Add and open**.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/pictures/new-account-dark.webp">
+  <img alt="The New account form: a name, the app, and an avatar to choose." src="design/pictures/new-account-light.webp" width="420">
+</picture>
+
+### 2. Sign in, just once
+
+Claude or Codex opens in a new window. Sign in there with that account, the way you always do. The next time, you are already in.
+
+### 3. Open the account you want
+
+Click an account and it opens. Click another, and both stay open.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/pictures/both-open-dark.webp">
+  <img alt="Two accounts, Work and Personal, both running." src="design/pictures/both-open-light.webp" width="640">
+</picture>
+
+A click on one that is already **Running** brings its window to the front. To rename an account, change its look or remove it, right-click it.
+
+## Make it yours
+
+Choose one of 40 characters, 16 abstract pictures or the account's initials, on any colour you like.
+
+<img alt="The 56 avatars, each on its own colour" src="design/avatars/avatars.webp" width="480">
+
+Show the accounts as cards, in three sizes, or as a list. Light or dark follows your computer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/pictures/list-dark.webp">
+  <img alt="The same accounts as a list." src="design/pictures/list-light.webp" width="640">
+</picture>
+
+## Updates
+
+When there is a newer version, **Settings** shows an **Update** button. Nothing is downloaded until you press it. Then the installer opens, and you confirm each step. On Linux, the download page opens instead.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/pictures/update-dark.webp">
+  <img alt="The card in Settings says that a newer version is available, with the Update button." src="design/pictures/update-light.webp" width="560">
+</picture>
+
 ## Security
+
+In short: your sign-ins stay where Claude and Codex keep them, nothing about you is sent anywhere, and what you remove goes to the bin.
+
+What it can't do: protect accounts from a program that already runs as you on the same computer. That program could read the folders of Claude and Codex directly.
+
+<details>
+<summary>All the details</summary>
 
 - **Sign-ins are never read.** They stay where Claude and Codex write them. This program only knows names and folders, in `~/.ai-account-manager/accounts.json`.
 - **It connects only to GitHub, for its own updates.** It asks for the number of the latest release, and sends nothing about you. You can turn the automatic check off.
@@ -39,7 +114,7 @@ The installers aren't signed with a paid certificate, so the system warns you th
 - **Only an account's own folder is ever deleted,** to the bin, whatever the list says.
 - **New Codex accounts** are told to keep their sign-in in the system's credential store when there is one, not in a text file.
 
-What it can't do: protect accounts from a program that already runs as you on the same computer. That program could read the folders of Claude and Codex directly.
+</details>
 
 ## When something goes wrong
 
@@ -53,7 +128,7 @@ What it can't do: protect accounts from a program that already runs as you on th
 - Claude Code's own folder (`~/.claude`) is shared by every Claude account: rules, settings and memory are the same.
 - Links that open Claude or Codex, sign-in ones included, may open in the wrong account's window. If a sign-in does, use the code sent by email instead.
 
-## Build
+## For developers
 
 You need [Rust](https://rustup.rs), Node.js and [Tauri's system libraries](https://tauri.app/start/prerequisites/).
 

@@ -42,5 +42,8 @@ export default [
     },
   },
   { files: ['**/*.mjs', '*.js', 'design/*.js', 'tests/**/*.js'], languageOptions: { globals: globals.node } },
-  { files: ['tests/{ui,window}/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  {
+    files: ['tests/{ui,window}/**', 'design/pictures/**'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 ]
