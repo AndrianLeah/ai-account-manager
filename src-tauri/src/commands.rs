@@ -6,7 +6,7 @@ use crate::app::App;
 use crate::{system, update};
 use serde::Serialize;
 use std::sync::{Mutex, MutexGuard};
-use tauri::State;
+use tauri::{AppHandle, State};
 
 type Shared<'a> = State<'a, Mutex<Accounts>>;
 
@@ -119,6 +119,14 @@ pub fn show_update() -> Result<(), String> {
     update::show()
 }
 
+/// The installer replaces this program, so this program closes.
+#[tauri::command(async)]
+pub fn install_update(program: AppHandle) -> Result<(), String> {
+    update::install()?;
+    program.exit(0);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -157,7 +165,7 @@ mod tests {
     fn every_command_is_allowed_and_nothing_else_is() {
         let commands: Vec<&str> =
             include_str!("commands.rs").split("#[tauri::command(async)]\npub fn ").skip(1).map(|c| c.split('(').next().unwrap()).collect();
-        assert_eq!(commands.len(), 8);
+        assert_eq!(commands.len(), 9);
         let capability: Value = serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
         let allowed = capability["permissions"].as_array().unwrap().iter().filter_map(Value::as_str);
         let allowed: Vec<&str> = allowed.filter(|p| !p.starts_with("core:window:allow-")).collect();

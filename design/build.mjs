@@ -17,6 +17,7 @@ function css() {
     ...px(tokens.font, 'font'),
     ...Object.entries(tokens.weight).map(([name, value]) => [`weight-${name}`, value]),
     ...px(tokens.size, 'size'),
+    ...Object.entries(tokens.icon).map(([name, value]) => [`icon-${name}`, value]),
     ...Object.entries(tokens.other),
   ]
   const dark = rule(':root', [...pick(tokens.theme, 1), ...shadows(1)], '  ')
@@ -50,6 +51,7 @@ function dtcg() {
     'On colour': inModes(tokens.onColour, ['On light', 'On dark']),
     'Account colours': each(tokens.accountColours, (hex) => token('color', colour(hex))),
     Artwork: each(tokens.artwork, (hex) => token('color', colour(hex))),
+    Icon: each(tokens.icon, (hex) => token('color', colour(hex))),
     Space: pixels(tokens.space),
     Radius: pixels(tokens.radius),
     Font: pixels(tokens.font),

@@ -1,5 +1,16 @@
 import { Buffer } from 'node:buffer'
 
+/** The crab without its tile. The coral path has to be there: it says that this is the right drawing. */
+export function crabAlone(svg) {
+  const tile = /<path id="Coral" [^>]+\/>/
+  if (!tile.test(svg)) throw new Error('Missing Coral path on the detailed artboard')
+  return svg.replace(tile, '')
+}
+
+/** The same without the empty space around it, for the window to place. */
+export const crabForWindow = (svg) =>
+  crabAlone(svg).replace(/ width="512" height="512" viewBox="[^"]+"/, ' viewBox="36 80 458 352"')
+
 /** One 32-bit PNG per size. In an ICO directory, zero stands for 256 px. */
 export function windowsIcon(images) {
   const header = Buffer.alloc(6 + images.length * 16)

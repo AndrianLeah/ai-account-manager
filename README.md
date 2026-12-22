@@ -32,7 +32,8 @@ The installers aren't signed with a paid certificate, so the system warns you th
 ## Security
 
 - **Sign-ins are never read.** They stay where Claude and Codex write them. This program only knows names and folders, in `~/.ai-account-manager/accounts.json`.
-- **One connection.** It asks GitHub for the number of its latest release, and sends nothing about you. You can turn the automatic check off. It never downloads or installs anything.
+- **It connects only to GitHub, for its own updates.** It asks for the number of the latest release, and sends nothing about you. You can turn the automatic check off.
+- **An update is your choice.** It is downloaded only when you press **Update** in Settings, compared with the fingerprint GitHub published, and handed to its installer, which asks you to confirm each step. On Linux, Settings opens the download page instead.
 - **The window can't go online.** It shows only the program's own files, and can call only the program's own commands: no files, no shell, no network.
 - **Accounts stay apart.** Started from a terminal inside Claude or Codex, it doesn't pass on what they tell their own tools, such as whose session it is.
 - **Only an account's own folder is ever deleted,** to the bin, whatever the list says.

@@ -1,5 +1,5 @@
 // The accounts, as a grid of cards or as a list, and the filters in the sidebar.
-import { art, paint } from './art.js'
+import { art, crab, paint } from './art.js'
 import { accountMenu, addAccount, openAccount } from './actions.js'
 import { $, icon, make, makeButton } from './dom.js'
 import { shownColour } from './look.js'
@@ -60,9 +60,16 @@ function accountItem(account) {
   return paint(item, colour)
 }
 
-function empty() {
-  const add = makeButton({ class: 'button primary', on: { click: addAccount } }, 'New account')
-  return make('div', { class: 'empty' }, 'There are no accounts here yet.', add)
+/** Where the first account will be: a card like the others, with the program's own character. */
+function firstCard() {
+  const add = makeButton(
+    { class: 'account-open', data: { add: 'first' }, on: { click: addAccount } },
+    crab(),
+    make('span', { class: 'account-name' }, 'New account'),
+    make('span', { class: 'account-about' }, 'There are no accounts here yet.'),
+    icon('plus'),
+  )
+  return make('div', { class: 'account account-card ours' }, add)
 }
 
 function filterRow({ id, name }, count) {
@@ -97,9 +104,9 @@ onChange(({ data, page }) => {
 
   $('#accounts-page').hidden = page !== 'accounts'
   $('#accounts-page .page-inner').classList.toggle('centred', view.layout === 'grid' && view.centred)
-  $('#accounts').className = `accounts ${!shown.length ? '' : view.layout === 'grid' ? `grid ${view.size}` : 'list'}`
+  $('#accounts').className = `accounts ${view.layout === 'grid' || !shown.length ? `grid ${view.size}` : 'list'}`
   keepingFocus(() => {
     $('#filters').replaceChildren(...filters.map((filter) => filterRow(filter, of(filter.id).length)))
-    $('#accounts').replaceChildren(...(shown.length ? shown.map(accountItem) : [empty()]))
+    $('#accounts').replaceChildren(...(shown.length ? shown.map(accountItem) : [firstCard()]))
   })
 })

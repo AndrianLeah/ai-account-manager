@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { CLI, root, withFolder } from '../draw.mjs'
-import { macIcon, windowsIcon } from './icon.js'
+import { crabAlone, crabForWindow, macIcon, windowsIcon } from './icon.js'
 
 const tauri = join(root, 'node_modules/@tauri-apps/cli/tauri.js')
 const directory = join(root, 'design/icon')
@@ -12,6 +12,7 @@ const linux = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512, 1024]
 const windows = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 const mac = [16, 32, 64, 128, 256, 512, 1024]
 const app = '../../src-tauri/icons'
+const inWindow = '../../ui/icon'
 const boards = [
   ['icon', [128, 256, 512, 1024]],
   ['icon-64-96', [64, 96]],
@@ -88,7 +89,7 @@ withFolder((folder) => {
   const variants = {
     flat: inset(detailed, 896 / 1024),
     fullbleed: detailed.replace(background, '<rect width="512" height="512" fill="' + colour + '"/>'),
-    'hermit-crab': detailed.replace(background, ''),
+    'hermit-crab': crabAlone(detailed),
   }
   for (const [key, svg] of Object.entries(variants)) {
     const stem = name + '-' + key
@@ -102,4 +103,7 @@ withFolder((folder) => {
   save(app + '/128x128.png', desktop.get(128))
   save(app + '/128x128@2x.png', desktop.get(256))
   save(app + '/icon.png', desktop.get(512))
+
+  save(inWindow + '/crab.svg', crabForWindow(detailed))
+  save(inWindow + '/small.svg', readFileSync(join(folder, 'icon-20-24.svg')))
 })

@@ -16,6 +16,7 @@
     "allow-remove",
     "allow-set-view",
     "allow-check-update",
-    "allow-show-update"
+    "allow-show-update",
+    "allow-install-update"
   ]
 }

@@ -11,6 +11,12 @@ export function paint(node, colour) {
   return node
 }
 
+const picture = (src) =>
+  make('span', { class: 'art', 'aria-hidden': 'true' }, make('img', { src, alt: '', draggable: 'false' }))
+
+/** The program's own character, the crab of its icon. */
+export const crab = () => picture('icon/crab.svg')
+
 /** The picture alone. It takes the colour of what it is in, unless it is painted too. */
 export function art(avatar, name = '') {
   if (avatar === INITIALS) {
@@ -18,6 +24,5 @@ export function art(avatar, name = '') {
     const text = make('span', letters.length > 1 ? { class: 'two' } : {}, letters.join('') || '?')
     return make('span', { class: 'art', 'aria-hidden': 'true' }, text)
   }
-  const picture = make('img', { src: `avatars/${avatar}.svg`, alt: '', draggable: 'false' })
-  return make('span', { class: 'art', 'aria-hidden': 'true' }, picture)
+  return picture(`avatars/${avatar}.svg`)
 }

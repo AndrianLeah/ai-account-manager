@@ -7,6 +7,7 @@ design/avatars/avatars.js
 src-tauri/icons
 ui/styles/tokens.css
 ui/avatars*
+ui/icon
 ui/colours.json
 tests/ui/state.json
 test-results

@@ -10,6 +10,7 @@ export const backend = {
   setView: (view) => core.invoke('set_view', { view }),
   checkUpdate: () => core.invoke('check_update'),
   showUpdate: () => core.invoke('show_update'),
+  installUpdate: () => core.invoke('install_update'),
 }
 
 /** minimize, toggleMaximize or close */

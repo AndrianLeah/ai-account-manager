@@ -74,7 +74,7 @@ test('the update check says each answer in words', async ({ page, start, fake, c
   await start()
   await settings(page)
   const [text, button] = [page.locator('#update-text'), page.locator('#update-button')]
-  await expect(page.locator('#version')).toHaveText('Version 1.2.3')
+  await expect(page.locator('#version')).toHaveText('Version 1.2.3.')
   expect(await calls()).toEqual([])
   await button.click()
   await expect(text).toHaveText('You have the latest version.')
@@ -83,13 +83,42 @@ test('the update check says each answer in words', async ({ page, start, fake, c
   await expect(text).toHaveText("GitHub can't be reached.")
   await fake(() => {
     delete window.fake.fails.check_update
-    window.fake.update = { result: 'newer', version: '2.0.0' }
+    window.fake.update = { result: 'newer', version: '2.0.0', installs: false }
   })
   await button.click()
-  await expect(text).toHaveText('Version 2.0.0 is available.')
+  await expect(text).toHaveText('A newer one, 2.0.0, is available.')
   await expect(page.getByRole('button', { name: 'Update available' })).toBeVisible()
+  await expect(button).toHaveText('Open download page')
   await button.click()
   expect((await calls()).at(-1)[0]).toBe('show_update')
+})
+
+test('an update is downloaded only with a click, and one that fails can be tried again', async ({
+  page,
+  start,
+  fake,
+  calls,
+}) => {
+  await start(
+    (data) => (data.view.check_at_start = true),
+    () => (window.fake.update = { result: 'newer', version: '2.0.0', installs: true }),
+  )
+  await page.getByRole('button', { name: 'Update available' }).click()
+  const [text, button] = [page.locator('#update-text'), page.locator('#update-button')]
+  await expect(button).toHaveText('Update')
+  expect(await calls()).toEqual([['check_update', undefined]])
+  await fake(() => {
+    window.fake.holds.install_update = () => new Promise((resolve) => (window.fake.release = resolve))
+    window.fake.fails.install_update = "GitHub can't be reached."
+  })
+  await button.click()
+  await expect(text).toHaveText('Downloading 2.0.0. Its installer then replaces this window.')
+  await expect(button).toBeDisabled()
+  await fake(() => window.fake.release())
+  await expect(text).toHaveText("GitHub can't be reached.")
+  await expect(button).toHaveText('Update')
+  await button.click()
+  expect((await calls()).filter(([name]) => name === 'install_update')).toHaveLength(2)
 })
 
 test('at startup it checks quietly, and only if the user wants', async ({ page, start, calls }) => {
@@ -99,7 +128,7 @@ test('at startup it checks quietly, and only if the user wants', async ({ page, 
   )
   await expect.poll(calls).toEqual([['check_update', undefined]])
   await settings(page)
-  await expect(page.locator('#update-text')).toHaveText('Checks GitHub for a newer version. Nothing is downloaded.')
+  await expect(page.locator('#update-text')).toHaveText('Nothing is downloaded unless you choose to update.')
   await page.getByRole('checkbox', { name: /Check at startup/ }).uncheck()
   expect((await calls()).at(-1)[1].view.check_at_start).toBe(false)
 })
@@ -143,8 +172,11 @@ test('a click elsewhere, or again on its button, closes a menu', async ({ page, 
 
 test('the sidebar hides, and the window has its buttons except on a Mac', async ({ page, start, calls }) => {
   await start()
+  const name = page.locator('.brand:visible')
+  await expect(name).toHaveText('AI Account Manager')
   await page.getByRole('button', { name: 'Hide sidebar' }).click()
   await expect(page.locator('.sidebar')).toBeHidden()
+  await expect(name).toHaveText('AI Account Manager')
   await page.getByRole('button', { name: 'Show sidebar' }).click()
   await expect(page.locator('.sidebar')).toBeVisible()
   await page.getByRole('button', { name: 'Minimise' }).click()
@@ -152,6 +184,7 @@ test('the sidebar hides, and the window has its buttons except on a Mac', async 
   expect((await calls()).slice(-2)).toEqual([['minimize'], ['close']])
   await page.evaluate(() => (window.fake.data.system = 'macos'))
   await expect(page.locator('.window-buttons')).toBeHidden()
+  await expect(name).toHaveCount(0)
 })
 
 test('on a card the name is above the picture, at every size', async ({ page, start }) => {
@@ -220,6 +253,16 @@ for (const colorScheme of ['light', 'dark']) {
     }
     await settings(page)
     expect(await cut()).toEqual([])
+    // Whatever the card about the program says, all of it is there and none of it is on the crab.
+    for (const words of ['Short.', 'GitHub is getting too many requests from here. Try again in an hour. '.repeat(3)]) {
+      await page.locator('#update-text').evaluate((node, words) => (node.textContent = words), words)
+      const [card, text, crab, button] = await Promise.all(
+        ['', ' p', ' img', ' button'].map((part) => page.locator(`.about${part}`).boundingBox()),
+      )
+      expect(text.x + text.width).toBeLessThanOrEqual(crab.x)
+      expect(button.y).toBeGreaterThanOrEqual(text.y + text.height)
+      expect(button.y + button.height).toBeLessThan(card.y + card.height)
+    }
     await page.getByRole('button', { name: 'New account' }).click()
     expect(await cut()).toEqual([])
   })

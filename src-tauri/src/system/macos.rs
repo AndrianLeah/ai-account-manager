@@ -28,3 +28,11 @@ pub fn discard(folder: &Path) -> Result<(), String> {
 pub fn open_page(address: &str) -> bool {
     super::start(Command::new("/usr/bin/open").arg(address)).is_ok()
 }
+
+/// How the name of this program's installer ends.
+pub const INSTALLER: Option<&str> = Some("universal.dmg");
+
+/// Shows the disk with the new version, to drag into Applications.
+pub fn start_installer(file: &Path) -> std::io::Result<()> {
+    super::start(Command::new("/usr/bin/open").arg(file))
+}

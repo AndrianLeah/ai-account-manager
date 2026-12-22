@@ -1,6 +1,7 @@
 use crate::app::App;
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use windows_sys::Win32::UI::Shell::{
     SHFileOperationW, ShellExecuteW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_SILENT, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW,
 };
@@ -73,6 +74,14 @@ pub fn open_page(address: &str) -> bool {
     answer as usize > 32
 }
 
+/// How the name of this program's installer ends.
+pub const INSTALLER: Option<&str> = Some(if cfg!(target_arch = "aarch64") { "arm64-setup.exe" } else { "x64-setup.exe" });
+
+/// It shows all its pages. As an update it goes over the old version, without removing it first.
+pub fn start_installer(file: &Path) -> std::io::Result<()> {
+    super::start(Command::new(file).arg("/UPDATE"))
+}
+
 /// These leave something behind (an item in the Recycle Bin) or show for a moment on the screen,
 /// so they only run when asked for: `cargo test -- --ignored on_windows`.
 #[cfg(test)]
@@ -104,5 +113,19 @@ mod tests {
         });
         assert!(seen);
         assert!(!open_page(root.path().join("nothing-here").to_str().unwrap()));
+    }
+
+    #[test]
+    #[ignore]
+    fn on_windows_an_installer_is_told_that_it_is_an_update() {
+        let root = Folder::new();
+        let (script, proof) = (root.path().join("setup.cmd"), root.path().join("proof"));
+        std::fs::write(&script, "@echo off\r\necho %1>\"%~dp0proof\"\r\n").unwrap();
+        start_installer(&script).unwrap();
+        let told = || std::fs::read_to_string(&proof).is_ok_and(|text| text.trim() == "/UPDATE");
+        assert!((0..100).any(|_| {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            told()
+        }));
     }
 }

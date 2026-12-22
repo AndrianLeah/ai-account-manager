@@ -24,3 +24,10 @@ pub fn discard(folder: &Path) -> Result<(), String> {
 pub fn open_page(address: &str) -> bool {
     super::start(Command::new("xdg-open").arg(address)).is_ok()
 }
+
+/// Packages belong to each system's own tools: a new version is taken from its page.
+pub const INSTALLER: Option<&str> = None;
+
+pub fn start_installer(_: &Path) -> std::io::Result<()> {
+    Err(std::io::ErrorKind::Unsupported.into())
+}

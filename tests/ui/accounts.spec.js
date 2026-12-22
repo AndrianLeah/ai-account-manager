@@ -107,8 +107,19 @@ test('the filters show one app at a time, and go when there is only one', async 
   await expect(page.locator('.account')).toHaveCount(2)
 })
 
-test('without accounts it offers to add one', async ({ page, start }) => {
-  await start((data) => (data.accounts = []))
-  await page.locator('.empty').getByRole('button', { name: 'New account' }).click()
-  await expect(page.getByRole('dialog')).toContainText('New account')
-})
+for (const layout of ['grid', 'list']) {
+  test(`without accounts there is a card that adds the first one (${layout})`, async ({ page, start }) => {
+    await start((data) => {
+      data.accounts = []
+      data.view.layout = layout
+    })
+    const card = page.getByRole('button', { name: 'New account There are no accounts here yet.' })
+    await expect(card).toHaveCSS('background-color', 'rgb(249, 87, 97)')
+    const crab = card.locator('img')
+    expect(await crab.evaluate((image) => image.decode().then(() => image.naturalWidth > 0))).toBe(true)
+    await page.keyboard.press('ArrowRight')
+    await expect(card).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog')).toContainText('New account')
+  })
+}

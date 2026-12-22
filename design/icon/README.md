@@ -32,6 +32,7 @@ The hermit crab changes shells just as the user switches accounts. Coral `#f9576
 - [Linux](linux/hicolor/) contains eleven PNG sizes and a scalable SVG.
 - [Source variants](source/) include a centred tile with a margin, a square background for masking and the crab alone on transparency. Each comes as SVG and 1024 px PNG.
 - [Tauri](../../src-tauri/icons/) uses copies of the ICO, ICNS and 32, 128, 256 and 512 px PNGs.
+- [The window](../../ui/icon/) uses the 20 px drawing in its bar, and the full crab without its tile everywhere else.
 
 ## Rebuild
 

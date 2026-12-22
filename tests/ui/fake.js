@@ -40,6 +40,7 @@ function standIn(data) {
     set_view: ({ view }) => void (fake.data.view = view),
     check_update: () => fake.update,
     show_update: () => {},
+    install_update: () => {},
   }
   const invoke = async (command, args) => {
     if (command !== 'state') fake.calls.push([command, args])

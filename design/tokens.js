@@ -56,8 +56,11 @@ export const accountColours = {
   Graphite: '#555a68',
 }
 
-/** What the avatars and the program's icon are drawn with, next to the account colours. */
+/** What the avatars are drawn with, next to the account colours. */
 export const artwork = { ink: '#2b2320', cream: '#fcf4e8' }
+
+/** What the program's icon is drawn with. The window uses them for what is about the program itself. */
+export const icon = { coral: '#f95761', ink: '#0b0b0c', ivory: '#efe9dc' }
 
 /** Pixels, in steps of four, with two half steps for what sits inside a control. */
 export const space = { '0-5': 2, 1: 4, '1-5': 6, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40 }

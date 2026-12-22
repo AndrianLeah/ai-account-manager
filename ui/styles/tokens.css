@@ -33,6 +33,9 @@
   --size-icon: 18px;
   --size-bar: 48px;
   --size-sidebar: 252px;
+  --icon-coral: #f95761;
+  --icon-ink: #0b0b0c;
+  --icon-ivory: #efe9dc;
   --font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Ubuntu', sans-serif;
   --leading-tight: 1.25;
   --leading: 1.45;

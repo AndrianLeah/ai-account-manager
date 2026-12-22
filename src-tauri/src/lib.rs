@@ -33,9 +33,13 @@ pub fn run() {
             commands::remove,
             commands::set_view,
             commands::check_update,
-            commands::show_update
+            commands::show_update,
+            commands::install_update
         ])
-        .setup(|app| Ok(window::open(app)?))
+        .setup(|app| {
+            update::tidy();
+            Ok(window::open(app)?)
+        })
         .run(tauri::generate_context!())
         .expect("the program couldn't start");
 }

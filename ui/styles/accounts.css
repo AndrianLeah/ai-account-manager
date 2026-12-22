@@ -216,6 +216,15 @@
 .account-card .account-go {
   display: none;
 }
+/* The first one: the crab stands on the ground, whole, instead of looking over the edge */
+.account-card.ours .art {
+  padding: 0 var(--space-1) var(--pad);
+}
+.account-card.ours .account-open svg {
+  position: absolute;
+  top: calc(var(--pad) + var(--space-0-5));
+  right: var(--pad);
+}
 
 /* In the middle of the window, like choosing who is watching on a TV */
 .centred {
@@ -336,14 +345,4 @@
   .account-line .account-status {
     margin-left: 0;
   }
-}
-
-.empty {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-  color: var(--quiet);
-}
-.centred .empty {
-  justify-items: center;
 }

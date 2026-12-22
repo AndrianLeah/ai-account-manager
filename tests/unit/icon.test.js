@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { macIcon, windowsIcon } from '../../design/icon/icon.js'
+import { crabForWindow, macIcon, windowsIcon } from '../../design/icon/icon.js'
 
 const read = (name) => readFileSync(new URL(`../../${name}`, import.meta.url))
 const linux = (size) => read(`design/icon/linux/hicolor/${size}x${size}/apps/ai-account-manager.png`)
@@ -37,6 +37,12 @@ test('the program uses the icon as it was last drawn', () => {
   for (const [name, picture] of Object.entries(drawn)) {
     assert.ok(read(`src-tauri/icons/${name}`).equals(picture), `${name}: run node design/icon/build.mjs`)
   }
+})
+
+test('the window shows the crab as it was last drawn', () => {
+  const said = 'run node design/icon/build.mjs'
+  assert.equal(String(read('ui/icon/crab.svg')), crabForWindow(String(read('design/icon/icon.svg'))), said)
+  assert.ok(read('ui/icon/small.svg').equals(read('design/icon/icon-20-24.svg')), said)
 })
 
 test('Windows gets every size it shows, each from its own drawing', () => {

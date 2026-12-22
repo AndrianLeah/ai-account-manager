@@ -1,5 +1,5 @@
 //! What each system does its own way, behind the same names: where the apps and their data are,
-//! how to tell that one is running, the bin and the browser.
+//! how to tell that one is running, the bin, the browser and this program's installer.
 
 #[cfg_attr(windows, path = "windows.rs")]
 #[cfg_attr(target_os = "macos", path = "macos.rs")]
@@ -8,7 +8,7 @@ mod this;
 #[cfg(unix)]
 mod unix;
 
-pub use this::{discard, is_locked, main_folder, not_found, open_page, places};
+pub use this::{discard, is_locked, main_folder, not_found, open_page, places, start_installer, INSTALLER};
 
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};

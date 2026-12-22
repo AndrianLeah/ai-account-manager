@@ -5,7 +5,7 @@ It opens Claude Desktop and Codex with the account the user chooses. Every accou
 ## What must stay true
 
 - Sign-ins are never read, copied or saved. The list holds names, folders and looks.
-- The only connection is the update check in `src-tauri/src/update.rs`. It asks one fixed address and downloads nothing.
+- The only connections are the ones in `src-tauri/src/update.rs`, to GitHub: the update check, and the installer of a newer version once the user chooses **Update**. Every address is made there. An installer is opened only if its SHA-256 is the one GitHub published, and never silently: it asks the user for each step.
 - The window reaches nothing by itself. A new command goes in `commands.rs`, `build.rs` and `capabilities/default.json`; a test compares the three.
 - A folder is deleted only through `may_discard` and only to the bin. A path from the list is never trusted.
 - An app is started only through `app/launch.rs`, which leaves out what Claude or Codex told this program.
@@ -39,10 +39,11 @@ The rules, which `tests/unit/design.test.js` checks:
 - A look that is needed twice is a component in `components.css`. A screen places components and never restyles them.
 - A control that is in more than one place is made once, in `ui/js/controls.js`.
 - Change the mockup and the window together, and compare them at the same size. After a change to the tokens, import `design/tokens.json` into the mockup too (`variable.import`).
-- The mockup has every screen and every state, dark and light, on the pages Foundations, Components, Screens and States. All of it is made from its components, so change the component and not the copy. The page Icon versions is there only until one version is chosen.
+- The mockup has every screen and every state, dark and light, on the pages Foundations, Components, Screens and States. All of it is made from its components, so change the component and not the copy.
 - The hermit crab is always the full engraving. The simpler drawings are only for very small sizes, such as 20 px in the bar.
+- The coral of the icon is only for what is about the program itself (`.ours`): the card for the first account and the one about the program in Settings.
 
-`node design/avatars/build.mjs` draws the avatars again with VectorCraft, and `node design/icon/build.mjs` the icon, whose drawing is `design/icon/icon.vectorcraft`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` by hand.
+`node design/avatars/build.mjs` draws the avatars again with VectorCraft, and `node design/icon/build.mjs` the icon, whose drawing is `design/icon/icon.vectorcraft`, with its copies for the window in `ui/icon`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` or `ui/icon` by hand.
 
 The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git lfs install` once to get them.
 
