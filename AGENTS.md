@@ -74,6 +74,12 @@ When Rust tells the window something new, `UPDATE_FIXTURE=1 cargo test` updates 
 
 A bug is fixed together with the test that would have caught it.
 
+## Releasing
+
+1. Write the version in `src-tauri/Cargo.toml` and what is new in `CHANGELOG.md`.
+2. Run the **Release** workflow by hand (`gh workflow run release.yml`). It is a rehearsal: it builds every installer and publishes nothing.
+3. When all of it has passed, push the version's tag, such as `v0.1.0`. The same workflow then publishes the release, and every program out there hears about it.
+
 ## Words
 
 British English, short and plain, in the window as in the code. Comments say why, not what.

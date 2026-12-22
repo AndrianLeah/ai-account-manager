@@ -56,20 +56,25 @@ jobs:
           - name: windows-x86_64
             os: windows-latest
             target: x86_64-pc-windows-msvc
+            installers: 1
           - name: windows-aarch64
             os: windows-11-arm
             target: aarch64-pc-windows-msvc
+            installers: 1
           - name: macos
             os: macos-latest
             target: universal-apple-darwin
+            installers: 1
             toolchains: aarch64-apple-darwin,x86_64-apple-darwin
           # The oldest Ubuntu there is a runner for, so the builds run on older systems too.
           - name: linux-x86_64
             os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
+            installers: 3
           - name: linux-aarch64
             os: ubuntu-22.04-arm
             target: aarch64-unknown-linux-gnu
+            installers: 3
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -86,10 +91,15 @@ jobs:
       - name: Gather the installers and their checksums
         run: |
           mkdir installers
-          find src-tauri/target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} installers/ \;
+          # By name, because the tools that Tauri downloads end up in the same folder.
+          find src-tauri/target/${{ matrix.target }}/release/bundle -type f -name 'AI Account Manager[-_]*' \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} installers/ \;
           cd installers
           for file in *; do mv "$file" "${file// /-}"; done
           ls -l
+          if [ "$(ls | wc -l)" -ne ${{ matrix.installers }} ]; then
+            echo "::error::There should be ${{ matrix.installers }} here."
+            exit 1
+          fi
           if command -v sha256sum >/dev/null 2>&1; then sha256sum -- * > ../sums; else shasum -a 256 -- * > ../sums; fi
           mv ../sums "checksums-${{ matrix.name }}.txt"
       # A signed record that this workflow built the files from this commit, which anyone can check
