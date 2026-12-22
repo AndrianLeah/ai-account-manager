@@ -39,6 +39,8 @@ The rules, which `tests/unit/design.test.js` checks:
 - A look that is needed twice is a component in `components.css`. A screen places components and never restyles them.
 - A control that is in more than one place is made once, in `ui/js/controls.js`.
 - Change the mockup and the window together, and compare them at the same size. After a change to the tokens, import `design/tokens.json` into the mockup too (`variable.import`).
+- The mockup has every screen and every state, dark and light, on the pages Foundations, Components, Screens and States. All of it is made from its components, so change the component and not the copy. The page Icon versions is there only until one version is chosen.
+- The hermit crab is always the full engraving. The simpler drawings are only for very small sizes, such as 20 px in the bar.
 
 `node design/avatars/build.mjs` draws the avatars again with VectorCraft, and `node design/icon/build.mjs` the icon, whose drawing is `design/icon/icon.vectorcraft`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` by hand.
 
