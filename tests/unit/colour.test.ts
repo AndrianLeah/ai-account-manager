@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { accountColours, onColour } from '../../design/tokens.js'
+import { accountColours, onColour } from '../../design/tokens.ts'
 import { fromHsv, isDark, luminance, readCode, toHsv } from '../../src/colour.ts'
 
 test('a colour is read however it is typed', () => {
@@ -16,7 +16,7 @@ test('every colour comes back the same from hue, saturation and value', () => {
 })
 
 test('what is written on a colour can be read', () => {
-  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
   const greys = Array.from({ length: 256 }, (_, n) => `#${n.toString(16).padStart(2, '0').repeat(3)}`)
   for (const colour of [...Object.values(accountColours), ...greys]) {
     const ink = onColour.ink[isDark(colour) ? 1 : 0]

@@ -1,0 +1,17 @@
+// The window: `npm run compile` makes ui/js from it.
+{
+  "extends": "../tsconfig.json",
+  "include": ["."],
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true,
+    "rootDir": ".",
+    "outDir": "../ui/js",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    // The files say `./dom.ts`, and the window gets `./dom.js`.
+    "rewriteRelativeImportExtensions": true,
+    // Nothing of Node's is there in the window.
+    "types": []
+  }
+}

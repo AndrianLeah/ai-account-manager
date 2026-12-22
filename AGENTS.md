@@ -30,15 +30,17 @@ Logic that needs no screen (`colour.ts`, `look.ts`, `navigation.ts`) stays free 
 
 `tsc` makes `ui/js/` by only taking the types away; building, running and testing the window do that first. It isn't in the repository, so never change it by hand. `src/rust.ts` has the types of all that Rust and the window say to each other. Give a thing its real type instead of going around the checks with `any`, `!` or `as`.
 
+Scripts, tests and design tokens are TypeScript too, and Node runs them as they are. JavaScript is left only in `eslint.config.js` and in `design/avatars/avatars.js`, which VectorCraft runs.
+
 ## Design system
 
-`design/tokens.js` holds every colour, distance, radius, type size, shadow and duration. After a change, `npm run design` makes from it:
+`design/tokens.ts` holds every colour, distance, radius, type size, shadow and duration. After a change, `npm run design` makes from it:
 
 - `design/tokens.json`, in the standard format for design tokens ([DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/)), which FigCraft imports into the mockup `design/ai-account-manager.figcraft`;
 - `ui/styles/tokens.css`;
 - `ui/colours.json`, which Rust reads too.
 
-The rules, which `tests/unit/design.test.js` checks:
+The rules, which `tests/unit/design.test.ts` checks:
 
 - Styles use tokens, never a value of their own. Only the size of one single thing, such as a card, may be written where it is used.
 - A look that is needed twice is a component in `components.css`. A screen places components and never restyles them.
@@ -51,7 +53,7 @@ The rules, which `tests/unit/design.test.js` checks:
 
 `npm run pictures` takes the README's pictures again, from the real window with accounts that don't exist. Run it after a change that shows in them.
 
-`node design/avatars/build.mjs` draws the avatars again with VectorCraft, and `node design/icon/build.mjs` the icon, whose drawing is `design/icon/icon.vectorcraft`, with its copies for the window in `ui/icon`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` or `ui/icon` by hand.
+`node design/avatars/build.ts` draws the avatars again with VectorCraft, and `node design/icon/build.ts` the icon, whose drawing is `design/icon/icon.vectorcraft`, with its copies for the window in `ui/icon`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` or `ui/icon` by hand.
 
 The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git lfs install` once to get them.
 
@@ -68,7 +70,7 @@ The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git l
 | `npm run test:rust`   | Clippy and the Rust tests, one of which keeps `state.json` the same as what Rust really says           |
 | `npm run test:window` | the program that was built, on Windows, with stand-ins for the apps                                    |
 
-When Rust tells the window something new, `UPDATE_FIXTURE=1 cargo test` updates `state.json`.
+When Rust tells the window something new, `UPDATE_FIXTURE=1 cargo test` updates `state.json`. The tests read the project's files through `tests/files.ts`.
 
 A bug is fixed together with the test that would have caught it.
 

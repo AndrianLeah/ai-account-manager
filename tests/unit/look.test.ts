@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { INITIALS, LookChoice, initials, shownColour } from '../../src/look.ts'
+import { INITIALS, LookChoice, initials, shownColour, type Offer } from '../../src/look.ts'
+import type { Avatar, Look } from '../../src/rust.ts'
+import { said } from '../files.ts'
 
-const offer = JSON.parse(readFileSync(new URL('../ui/state.json', import.meta.url)))
-const own = (id) => offer.avatars.find((a) => a.id === id).colour
-const abstract = offer.avatars.find((a) => a.kind === 'abstract').id
-const choose = (look, more) => new LookChoice({ ...offer, ...more }, look)
+const offer = said()
+const picture = (is: (avatar: Avatar) => boolean) => {
+  const avatar = offer.avatars.find(is)
+  assert.ok(avatar)
+  return avatar
+}
+const own = (id: string) => picture((a) => a.id === id).colour
+const abstract = picture((a) => a.kind === 'abstract').id
+const choose = (look: Look, more?: Partial<Offer>) => new LookChoice({ ...offer, ...more }, look)
 
 test('the initials are the first letters of the first two words', () => {
   assert.deepEqual(initials(' work '), ['W'])
@@ -65,7 +71,7 @@ test('own colours are kept once each, the last one first, and only so many', () 
   choice.keepColour()
   assert.equal(choice.recent.length, offer.max_recent)
   const before = choice.recent
-  choice.colour = offer.colours[2].value
+  choice.colour = offer.colours.at(-1)?.value ?? ''
   choice.keepColour()
   assert.equal(choice.recent, before, 'a colour on offer is not one of their own')
 })

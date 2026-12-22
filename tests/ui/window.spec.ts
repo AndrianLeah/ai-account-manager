@@ -1,7 +1,9 @@
-import { account, edit, expect, openMenu, test } from './fake.js'
+import type { Page } from '@playwright/test'
+import { account, boxOf, edit, expect, having, openMenu, test } from './fake.ts'
 
-const settings = (page) => page.getByRole('button', { name: 'Settings' }).click()
-const focused = (page) => page.locator(':focus')
+const SIZES = ['small', 'medium', 'large'] as const
+const settings = (page: Page) => page.getByRole('button', { name: 'Settings' }).click()
+const focused = (page: Page) => page.locator(':focus')
 
 test('the view can be changed in both places, which agree', async ({ page, start, calls }) => {
   await start()
@@ -38,16 +40,15 @@ test('a view that cannot be saved goes back', async ({ page, start, fake }) => {
 
 test('an answer that comes late does not undo a newer one', async ({ page, start, fake }) => {
   await start()
-  await fake(() => (window.fake.holds.state = () => new Promise((resolve) => (window.fake.release = resolve))))
-  await page.waitForFunction(() => window.fake.release) // an answer from before the change is on its way
+  await fake(() => window.fake.hold('state'))
+  await page.waitForFunction(() => Boolean(window.fake.release)) // an answer from before the change is on its way
   await fake(() => delete window.fake.holds.state)
   await page.getByRole('button', { name: 'List' }).first().click()
   await expect(page.locator('.accounts')).toHaveClass(/list/)
-  await page.evaluate(() => {
-    window.fake.seen = []
-    const watch = () => window.fake.seen.push(document.querySelector('#accounts').className)
-    new MutationObserver(watch).observe(document.querySelector('#accounts'), { attributes: true })
-    window.fake.release()
+  await page.locator('#accounts').evaluate((accounts: HTMLElement) => {
+    const watch = () => window.fake.seen.push(accounts.className)
+    new MutationObserver(watch).observe(accounts, { attributes: true })
+    window.fake.release?.()
   })
   await page.waitForTimeout(300)
   expect(await page.evaluate(() => window.fake.seen)).toEqual([])
@@ -90,7 +91,7 @@ test('the update check says each answer in words', async ({ page, start, fake, c
   await expect(page.getByRole('button', { name: 'Update available' })).toBeVisible()
   await expect(button).toHaveText('Open download page')
   await button.click()
-  expect((await calls()).at(-1)[0]).toBe('show_update')
+  expect((await calls()).at(-1)?.[0]).toBe('show_update')
 })
 
 test('an update is downloaded only with a click, and one that fails can be tried again', async ({
@@ -108,13 +109,13 @@ test('an update is downloaded only with a click, and one that fails can be tried
   await expect(button).toHaveText('Update')
   expect(await calls()).toEqual([['check_update', undefined]])
   await fake(() => {
-    window.fake.holds.install_update = () => new Promise((resolve) => (window.fake.release = resolve))
+    window.fake.hold('install_update')
     window.fake.fails.install_update = "GitHub can't be reached."
   })
   await button.click()
   await expect(text).toHaveText('Downloading 2.0.0. Its installer then replaces this window.')
   await expect(button).toBeDisabled()
-  await fake(() => window.fake.release())
+  await fake(() => window.fake.release?.())
   await expect(text).toHaveText("GitHub can't be reached.")
   await expect(button).toHaveText('Update')
   await button.click()
@@ -130,16 +131,16 @@ test('at startup it checks quietly, and only if the user wants', async ({ page, 
   await settings(page)
   await expect(page.locator('#update-text')).toHaveText('Nothing is downloaded unless you choose to update.')
   await page.getByRole('checkbox', { name: /Check at startup/ }).uncheck()
-  expect((await calls()).at(-1)[1].view.check_at_start).toBe(false)
+  expect((await calls()).at(-1)).toMatchObject(['set_view', { view: { check_at_start: false } }])
 })
 
-test('the arrows move between accounts, like a remote', async ({ page, start }) => {
+test('the arrows move between accounts, like a remote', async ({ page, start, fake }) => {
   await start()
   await account(page, 'Work').locator('.account-open').focus()
   await page.keyboard.press('ArrowRight')
   await expect(focused(page)).toHaveAttribute('data-open', 'id-2')
   await page.waitForTimeout(1700) // it stays there when the accounts are drawn again
-  await page.evaluate(() => (window.fake.data.accounts[3].status = 'running'))
+  await fake(() => window.fake.change('Codex', { status: 'running' }))
   await expect(account(page, 'Codex')).toContainText('Running')
   await expect(focused(page)).toHaveAttribute('data-open', 'id-2')
 })
@@ -200,18 +201,20 @@ test('the sidebar hides, and the window has its buttons except on a Mac', async 
 
 test('on a card the name is above the picture, at every size', async ({ page, start }) => {
   await start((data) => {
-    const statuses = ['running', 'new', 'missing', 'closed', 'unavailable']
-    data.accounts.forEach((a, i) => (a.status = statuses[i]))
+    const statuses = ['running', 'new', 'missing', 'closed', 'unavailable'] as const
+    data.accounts.forEach((a, i) => (a.status = statuses[i] ?? a.status))
   })
-  for (const size of ['small', 'medium', 'large']) {
+  for (const size of SIZES) {
     await page.evaluate((size) => (window.fake.data.view.size = size), size)
     await expect(page.locator('.accounts')).toHaveClass(new RegExp(size))
     for (const card of await page.locator('.account-card').all()) {
-      const box = (part) => card.locator(part).boundingBox()
-      const [whole, name, about, art] = [
-        await card.boundingBox(),
-        ...(await Promise.all(['.account-name', '.account-about', '.art'].map(box))),
-      ]
+      const part = (name: string) => boxOf(card.locator(name))
+      const [whole, name, about, art] = await Promise.all([
+        boxOf(card),
+        part('.account-name'),
+        part('.account-about'),
+        part('.art'),
+      ])
       expect(name.y - whole.y).toBeLessThan(24)
       expect(about.y).toBeGreaterThanOrEqual(name.y + name.height - 1)
       expect(Math.abs(art.y + art.height - whole.y - whole.height)).toBeLessThan(1)
@@ -221,32 +224,42 @@ test('on a card the name is above the picture, at every size', async ({ page, st
 
 test('a card always shows the whole status, whatever the app and the font', async ({ page, start }) => {
   await start((data) => {
-    const statuses = ['running', 'opening', 'closed', 'new', 'missing', 'unavailable']
-    const [account] = data.accounts
+    const statuses = ['running', 'closed', 'new', 'missing', 'unavailable'] as const
+    const look = { avatar: 'fox', colour: null }
     data.accounts = data.apps.flatMap((app) =>
-      statuses.map((status) => ({ ...account, id: `${app.id}-${status}`, app: app.id, status })),
+      statuses.map((status) => ({
+        id: `${app.id}-${status}`,
+        name: 'Work',
+        app: app.id,
+        normal: false,
+        status,
+        ...look,
+      })),
     )
   })
   // Many Linux computers have a wider font than Windows: this one is as wide.
   for (const font of ['', 'Verdana, "DejaVu Sans"']) {
-    for (const size of ['small', 'medium', 'large']) {
+    for (const size of SIZES) {
       await page.evaluate(
         ([font, size]) => {
           document.body.style.fontFamily = font
           window.fake.data.view.size = size
         },
-        [font, size],
+        [font, size] as const,
       )
       await expect(page.locator('.accounts')).toHaveClass(new RegExp(size))
-      const cut = await page.locator('.account-about').evaluateAll((all) =>
+      const cut = await page.locator('.account-status').evaluateAll((all) =>
         all
-          .filter((about) => {
-            const [line, status] = [about, about.querySelector('.account-status')].map((n) => n.getBoundingClientRect())
+          .filter((status) => {
+            const [line, box] = [
+              status.closest('.account-about')?.getBoundingClientRect(),
+              status.getBoundingClientRect(),
+            ]
             const shown =
-              status.top >= line.top - 1 && status.bottom <= line.bottom + 1 && status.right <= line.right + 1
-            return !shown || about.lastChild.scrollWidth > about.lastChild.clientWidth
+              line && box.top >= line.top - 1 && box.bottom <= line.bottom + 1 && box.right <= line.right + 1
+            return !shown || status.scrollWidth > status.clientWidth
           })
-          .map((about) => about.textContent),
+          .map((status) => status.textContent),
       )
       expect(cut, `${size} ${font}`).toEqual([])
     }
@@ -263,11 +276,11 @@ test('the buttons of an account show only on the one in use', async ({ page, sta
   expect(await shown()).toBe(1)
 })
 
-for (const colorScheme of ['light', 'dark']) {
+for (const colorScheme of ['light', 'dark'] as const) {
   test(`nothing is cut off in the smallest window (${colorScheme})`, async ({ page, start }) => {
     await page.emulateMedia({ colorScheme })
     await page.setViewportSize({ width: 560, height: 440 })
-    await start((data) => (data.accounts[0].name = 'A name that is as long as it may be here'))
+    await start(having('Work', { name: 'A name that is as long as it may be here' }))
     const cut = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('button, input, h1, h2, p, b, .segments, dialog')]
@@ -283,25 +296,24 @@ for (const colorScheme of ['light', 'dark']) {
       ['grid', 'medium'],
       ['grid', 'large'],
       ['list', 'large'],
-    ]) {
-      await page.evaluate(([layout, size]) => Object.assign(window.fake.data.view, { layout, size }), [layout, size])
+    ] as const) {
+      await page.evaluate((view) => void Object.assign(window.fake.data.view, view), { layout, size })
       await expect(page.locator('.accounts')).toHaveClass(layout === 'grid' ? new RegExp(size) : /list/)
       expect(await cut()).toEqual([])
-      expect(
-        await page.evaluate(
-          () =>
-            document.querySelector('#accounts-page').scrollWidth - document.querySelector('#accounts-page').clientWidth,
-        ),
-      ).toBe(0)
+      expect(await page.locator('#accounts-page').evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
     }
     await settings(page)
     expect(await cut()).toEqual([])
     // Whatever the card about the program says, all of it is there and none of it is on the crab.
     for (const words of ['Short.', 'GitHub is getting too many requests from here. Try again in an hour. '.repeat(3)]) {
       await page.locator('#update-text').evaluate((node, words) => (node.textContent = words), words)
-      const [card, text, crab, button] = await Promise.all(
-        ['', ' p', ' img', ' button'].map((part) => page.locator(`.about${part}`).boundingBox()),
-      )
+      const about = page.locator('.about')
+      const [card, text, crab, button] = await Promise.all([
+        boxOf(about),
+        boxOf(about.locator('p')),
+        boxOf(about.locator('img')),
+        boxOf(about.locator('button')),
+      ])
       expect(text.x + text.width).toBeLessThanOrEqual(crab.x)
       expect(button.y).toBeGreaterThanOrEqual(text.y + text.height)
       expect(button.y + button.height).toBeLessThan(card.y + card.height)
@@ -315,9 +327,9 @@ test('everything that can be clicked has a name', async ({ page, start }) => {
   await start()
   const nameless = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('button, input')]
+      [...document.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')]
         .filter((node) => node.checkVisibility())
-        .filter((node) => !(node.innerText.trim() || node.ariaLabel || node.labels?.length))
+        .filter((node) => !node.innerText.trim() && !node.ariaLabel && !node.labels?.length)
         .map((node) => node.outerHTML),
     )
   expect(await nameless()).toEqual([])

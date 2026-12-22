@@ -1,11 +1,12 @@
-import { account, edit, expect, test } from './fake.js'
+import type { Page } from '@playwright/test'
+import { account, boxOf, edit, expect, test } from './fake.ts'
 
-const dialog = (page) => page.getByRole('dialog')
-const newAccount = (page) => page.getByRole('button', { name: 'New account' }).click()
-const choice = (page, name) => dialog(page).getByRole('button', { name, exact: true })
-const radio = (page, name) => dialog(page).getByRole('radio', { name, exact: true })
-const customise = (page) => dialog(page).getByRole('checkbox', { name: 'Customise background colour' })
-const preview = (page) => page.locator('.preview .art')
+const dialog = (page: Page) => page.getByRole('dialog')
+const newAccount = (page: Page) => page.getByRole('button', { name: 'New account' }).click()
+const choice = (page: Page, name: string) => dialog(page).getByRole('button', { name, exact: true })
+const radio = (page: Page, name: string) => dialog(page).getByRole('radio', { name, exact: true })
+const customise = (page: Page) => dialog(page).getByRole('checkbox', { name: 'Customise background colour' })
+const preview = (page: Page) => page.locator('.preview .art')
 
 test('adds an account with the look on offer and opens it', async ({ page, start, calls }) => {
   await start()
@@ -25,7 +26,7 @@ test('adds an account with the look on offer and opens it', async ({ page, start
 test('offers the sign-in an app already has only while it is not on the list', async ({ page, start, calls }) => {
   await start((data) => {
     data.accounts = data.accounts.filter((a) => a.name !== 'Codex')
-    data.apps[1].normal_listed = false
+    for (const app of data.apps) if (app.id === 'codex') app.normal_listed = false
   })
   await newAccount(page)
   const normal = dialog(page).getByRole('checkbox', { name: 'Use the sign-in Codex already has' })
@@ -35,7 +36,7 @@ test('offers the sign-in an app already has only while it is not on the list', a
   await page.getByLabel('Name').fill('Mine')
   await page.keyboard.press('Enter')
   await expect(account(page, 'Mine')).toBeVisible()
-  expect((await calls())[0][1]).toMatchObject({ app: 'codex', normal: true })
+  expect((await calls())[0]).toMatchObject(['add', { app: 'codex', normal: true }])
 })
 
 test('with one app installed there is nothing to choose', async ({ page, start }) => {
@@ -47,7 +48,7 @@ test('with one app installed there is nothing to choose', async ({ page, start }
 test('says what a VS Code account shares, unless it is the normal sign-in', async ({ page, start }) => {
   await start((data) => {
     data.accounts = data.accounts.filter((a) => a.app !== 'vscode')
-    data.apps[2].normal_listed = false
+    for (const app of data.apps) if (app.id === 'vscode') app.normal_listed = false
   })
   await newAccount(page)
   const about = page.locator('[data-part=about-app]')
@@ -96,7 +97,8 @@ test('a picture comes in its own colour, and can have another', async ({ page, s
   await edit(page, 'Work')
   await customise(page).uncheck()
   await choice(page, 'Save').click()
-  await expect.poll(async () => (await calls())[1][1].look).toEqual({ avatar: 'cat', colour: null })
+  const last = async () => (await calls()).at(-1)
+  await expect.poll(last).toMatchObject(['edit', { look: { avatar: 'cat', colour: null } }])
 })
 
 test('initials follow the name and always have a colour', async ({ page, start }) => {
@@ -132,7 +134,7 @@ test('any colour can be picked, and is kept among the recent ones', async ({ pag
   await expect(page.locator('[data-colours=recent] button')).toHaveCount(2)
   await choice(page, 'Save').click()
   await expect.poll(calls).toHaveLength(1)
-  expect((await calls())[0][1].look).toEqual({ avatar: 'initials', colour: '#abcdef' })
+  expect(await calls()).toMatchObject([['edit', { look: { avatar: 'initials', colour: '#abcdef' } }]])
 })
 
 test('the colour panel works with the mouse and with the keyboard', async ({ page, start }) => {
@@ -141,7 +143,7 @@ test('the colour panel works with the mouse and with the keyboard', async ({ pag
   await dialog(page).getByRole('button', { name: 'Custom colour' }).click()
   const shade = page.getByRole('slider', { name: 'Shade' })
   await expect(shade).toBeFocused()
-  const { x, y, width, height } = await shade.boundingBox()
+  const { x, y, width, height } = await boxOf(shade)
   await page.mouse.move(x + width / 2, y + height / 2)
   await page.mouse.down()
   await page.mouse.move(x + width + 40, y - 40)
@@ -171,6 +173,6 @@ test('the arrows choose among the avatars', async ({ page, start }) => {
   await expect(page.locator('.avatars [tabindex="0"]')).toHaveCount(1)
   const inFirstRow = await page
     .locator('.avatars button')
-    .evaluateAll((all) => all.filter((b) => b.offsetTop === all[0].offsetTop).length)
+    .evaluateAll((all: HTMLElement[]) => all.filter((b) => b.offsetTop === all[0]?.offsetTop).length)
   expect(inFirstRow).toBe(8)
 })

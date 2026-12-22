@@ -4,6 +4,8 @@
 //   ui/styles/tokens.css   what the window uses
 //   ui/colours.json        the account colours, which Rust reads too
 
+type Two = [string, string]
+
 /** Colours of the window, as [light, dark]. They follow Claude's own window. */
 export const theme = {
   page: ['#ffffff', '#191919'],
@@ -30,7 +32,7 @@ export const theme = {
   accent: ['#257de0', '#257de0'],
   'on-accent': ['#ffffff', '#ffffff'],
   backdrop: ['#0000007a', '#0000007a'],
-}
+} satisfies Record<string, Two>
 
 /** What is written on an account's colour, as [on a light one, on a dark one]. */
 export const onColour = {
@@ -38,7 +40,7 @@ export const onColour = {
   'on-ink': ['#ffffff', '#1d1715'],
   'on-ink-good': ['#7ddb80', '#1f7a33'],
   faded: ['#a8a19a', '#6f6a66'],
-}
+} satisfies Record<string, Two>
 
 /** The colours on offer for an account. The avatars come in the first eight. */
 export const accountColours = {
@@ -74,7 +76,7 @@ export const size = { 'control-sm': 28, control: 32, 'control-lg': 36, 'icon-sm'
 export const shadow = {
   raised: ['0 1px 2px #0000001a', '0 1px 2px #0000001a'],
   floating: ['0 8px 24px #0000001f, 0 2px 6px #00000014', '0 8px 24px #00000052, 0 2px 6px #00000033'],
-}
+} satisfies Record<string, Two>
 export const other = {
   'font-family': "'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Ubuntu', sans-serif",
   'leading-tight': '1.25',

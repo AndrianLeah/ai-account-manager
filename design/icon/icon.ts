@@ -1,18 +1,18 @@
 import { Buffer } from 'node:buffer'
 
 /** The crab without its tile. The coral path has to be there: it says that this is the right drawing. */
-export function crabAlone(svg) {
+export function crabAlone(svg: string) {
   const tile = /<path id="Coral" [^>]+\/>/
   if (!tile.test(svg)) throw new Error('Missing Coral path on the detailed artboard')
   return svg.replace(tile, '')
 }
 
 /** The same without the empty space around it, for the window to place. */
-export const crabForWindow = (svg) =>
+export const crabForWindow = (svg: string) =>
   crabAlone(svg).replace(/ width="512" height="512" viewBox="[^"]+"/, ' viewBox="36 80 458 352"')
 
 /** One 32-bit PNG per size. In an ICO directory, zero stands for 256 px. */
-export function windowsIcon(images) {
+export function windowsIcon(images: Buffer[]) {
   const header = Buffer.alloc(6 + images.length * 16)
   header.writeUInt16LE(1, 2)
   header.writeUInt16LE(images.length, 4)
@@ -29,7 +29,7 @@ export function windowsIcon(images) {
   return Buffer.concat([header, ...images])
 }
 
-function chunk(type, data) {
+function chunk(type: string, data: Buffer) {
   const header = Buffer.alloc(8)
   header.write(type, 'ascii')
   header.writeUInt32BE(8 + data.length, 4)
@@ -37,7 +37,7 @@ function chunk(type, data) {
 }
 
 /** Retina representations have their own tags even where the pixel sizes coincide. */
-export function macIcon(image) {
+export function macIcon(image: (size: number) => Buffer) {
   const sizes = {
     icp4: 16,
     icp5: 32,

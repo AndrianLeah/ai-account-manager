@@ -2,7 +2,7 @@
 // row, 150 apart. The artboard's colour is the one the avatar comes with; its name is the file name.
 // The characters share ink, line widths and calm faces; the abstract ones use only ink and cream,
 // so that they go with every colour.
-// The account colours, INK and CREAM come from the design system: ../draw.mjs puts them in.
+// The account colours, INK and CREAM come from the design system: ../draw.ts puts them in.
 
 var WHITE = '#ffffff', PINK = '#eea38c';
 var RED = '#cf5a4a', ORANGE = '#e8894a', YELLOW = '#f6cf5f', GOLD = '#e9ae45', NAVY = '#3d4a66', BROWN = '#8f5c3f';

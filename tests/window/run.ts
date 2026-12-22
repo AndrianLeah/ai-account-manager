@@ -1,7 +1,7 @@
 // Drives the program that was built (`npm run build`, on Windows): its real window, commands and
 // permissions. It works in a temporary folder, with a stand-in instead of the apps: the
 // accounts and the apps on this computer are never touched.
-import { chromium } from '@playwright/test'
+import { chromium, type Page } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import {
@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import type {} from '../../src/backend.ts' // what `window.__TAURI__` is
 
 assert.equal(process.platform, 'win32', 'the window can only be driven on Windows')
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -27,7 +28,7 @@ const temp = mkdtempSync(join(tmpdir(), 'ai-account-manager-'))
 // The user's folder has to look like a real one, or Windows doesn't open the page in the window.
 const user = join(temp, 'user')
 const [data, local, roaming] = [join(temp, 'data'), join(user, 'AppData/Local'), join(user, 'AppData/Roaming')]
-const step = (text) => console.log(`  ${text}`)
+const step = (text: string) => console.log(`  ${text}`)
 
 const apps = join(local, 'Microsoft/WindowsApps')
 mkdirSync(apps, { recursive: true })
@@ -44,10 +45,13 @@ mkdirSync(join(user, '.claude'), { recursive: true })
 writeFileSync(join(user, '.claude/CLAUDE.md'), 'Be kind.')
 
 const freePort = () =>
-  new Promise((resolve) => {
+  new Promise<number>((resolve, reject) => {
     const server = createServer().listen(0, '127.0.0.1', () => {
-      const { port } = server.address()
-      server.close(() => resolve(port))
+      const address = server.address()
+      server.close(() => {
+        if (address && typeof address === 'object') resolve(address.port)
+        else reject(new Error('there is no free port'))
+      })
     })
   })
 
@@ -78,7 +82,8 @@ async function start() {
   for (;;) {
     try {
       const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
-      const page = browser.contexts()[0].pages()[0]
+      const page = browser.contexts()[0]?.pages()[0]
+      if (!page) throw new Error('the window has no page yet')
       await page.locator('.account').first().waitFor()
       const stop = async () => {
         await browser.close()
@@ -98,20 +103,27 @@ async function start() {
   }
 }
 
-const account = (page, name) => page.locator('.account', { has: page.locator('.account-name', { hasText: name }) })
-const status = (page, name, text) => account(page, name).filter({ hasText: text }).waitFor({ timeout: 8000 })
-/** What a command answers when the page calls it by itself, without the interface. */
-const call = (page, command, args) =>
+const account = (page: Page, name: string) =>
+  page.locator('.account', { has: page.locator('.account-name', { hasText: name }) })
+const status = (page: Page, name: string, text: string) =>
+  account(page, name).filter({ hasText: text }).waitFor({ timeout: 8000 })
+const said = (page: Page) => page.evaluate(() => window.__TAURI__.core.invoke('state'))
+/** Why a command is refused when the page calls it by itself, without the interface. Null when it isn't. */
+const refused = (page: Page, command: string, args: object) =>
   page.evaluate(
-    ([command, args]) =>
-      window.__TAURI__.core.invoke(command, args).then(
-        (value) => ({ value }),
-        (error) => ({ error: String(error) }),
-      ),
-    [command, args],
+    ([command, args]) => {
+      const invoke = window.__TAURI__.core.invoke as (command: string, args: object) => Promise<unknown>
+      return invoke(command, args).then(
+        () => null,
+        (error: unknown) => String(error),
+      )
+    },
+    [command, args] as const,
   )
+const mustRefuse = async (page: Page, command: string, args: object, why: RegExp) =>
+  assert.match((await refused(page, command, args)) ?? 'it was done', why, command)
 
-async function add(page, name, app) {
+async function add(page: Page, name: string, app: string) {
   await page.locator('#new-account').click()
   await page.locator('[name=name]').fill(name)
   await page.locator('dialog').getByRole('button', { name: app, exact: true }).click()
@@ -119,14 +131,15 @@ async function add(page, name, app) {
   await status(page, name, 'Running')
   const prefix = `${app.toLowerCase().replace(' ', '')}-`
   const folder = readdirSync(join(data, 'accounts')).find((n) => n.startsWith(prefix))
+  assert.ok(folder, `the folder of ${name}`)
   return join(data, 'accounts', folder)
 }
 
-let window
+let open: Awaited<ReturnType<typeof start>> | undefined
 try {
-  window = await start()
-  let { page } = window
-  const wrong = []
+  open = await start()
+  let { page } = open
+  const wrong: string[] = []
   page.on('pageerror', (error) => wrong.push(String(error)))
   assert.equal(await page.locator('.account').count(), 3)
   step('the normal sign-ins of the three apps are on the list')
@@ -139,7 +152,7 @@ try {
   const [home, folder] = [join(codex, 'home'), join(codex, 'window')]
   const heard = readFileSync(join(folder, 'heard.txt'), 'utf8').split('\n').sort()
   assert.deepEqual(heard, [`CODEX_ELECTRON_USER_DATA_PATH=${folder}`, `CODEX_HOME=${home}`])
-  const [codeWindow, shared, claudeFolder] = ['window', 'shared', 'claude'].map((name) => join(vscode, name))
+  const [codeWindow, shared, claudeFolder] = [join(vscode, 'window'), join(vscode, 'shared'), join(vscode, 'claude')]
   assert.deepEqual(readFileSync(join(codeWindow, 'heard.txt'), 'utf8').split('\n').sort(), [
     '--reuse-window',
     `--shared-data-dir=${shared}`,
@@ -149,10 +162,11 @@ try {
   assert.equal(readFileSync(join(claudeFolder, 'CLAUDE.md'), 'utf8'), 'Be kind.')
   step('each app gets its own folder, and nothing of what this program was told')
 
-  const { value: said } = await call(page, 'state')
-  assert.ok(!JSON.stringify(said).includes('accounts\\\\'), 'the window is not told where the folders are')
-  const { id } = said.accounts.find((a) => a.name === 'Throwaway')
-  assert.match((await call(page, 'remove', { id })).error, /Quit Claude/)
+  const all = await said(page)
+  assert.ok(!JSON.stringify(all).includes('accounts\\\\'), 'the window is not told where the folders are')
+  const id = all.accounts.find((a) => a.name === 'Throwaway')?.id
+  assert.ok(id)
+  await mustRefuse(page, 'remove', { id }, /Quit Claude/)
   writeFileSync(join(claude, 'quit'), '')
   writeFileSync(join(folder, 'quit'), '')
   writeFileSync(join(codeWindow, 'quit'), '')
@@ -160,10 +174,10 @@ try {
   await status(page, 'Editor', 'Closed')
   step('an account cannot be removed while it runs, and is seen closing')
 
-  const look = (avatar, colour) => ({ look: { avatar, colour } })
-  assert.match((await call(page, 'edit', { id, name: 'Throwaway', ...look('../../x', null) })).error, /avatar/)
-  assert.match((await call(page, 'edit', { id, name: 'Throwaway', ...look('initials', null) })).error, /colour/)
-  assert.deepEqual(await call(page, 'edit', { id, name: 'Renamed', ...look('initials', '#123456') }), { value: null })
+  const look = (avatar: string, colour: string | null) => ({ id, name: 'Renamed', look: { avatar, colour } })
+  await mustRefuse(page, 'edit', look('../../x', null), /avatar/)
+  await mustRefuse(page, 'edit', look('initials', null), /colour/)
+  assert.equal(await refused(page, 'edit', look('initials', '#123456')), null)
   await status(page, 'Renamed', 'Closed')
   const commands = [
     'plugin:window|create',
@@ -174,41 +188,41 @@ try {
     'plugin:event|emit',
     'read_folder',
   ]
-  for (const command of commands) assert.match((await call(page, command, {})).error, /not allowed|not found/, command)
+  for (const command of commands) await mustRefuse(page, command, {}, /not allowed|not found/)
   step('wrong looks and every command that is not its own are refused')
 
   const blocked = await page.evaluate(async () => {
-    const tries = {
-      fetch: fetch('https://example.com').then(
+    type Answer = 'loaded' | 'blocked'
+    const image = new Promise<Answer>((resolve) => {
+      const image = new Image()
+      image.onload = () => resolve('loaded')
+      image.onerror = () => resolve('blocked')
+      image.src = 'https://example.com/favicon.ico'
+    })
+    const script = document.createElement('script')
+    script.textContent = 'window.ran = true'
+    document.head.append(script)
+    // Later, on its own: code that the debugger runs directly is let off this rule.
+    const evaluated = new Promise<Answer>((resolve) => {
+      setTimeout(() => {
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-implied-eval -- just what has to be refused
+          new Function('return true')
+          resolve('loaded')
+        } catch {
+          resolve('blocked')
+        }
+      })
+    })
+    return {
+      fetch: await fetch('https://example.com').then(
         () => 'loaded',
         () => 'blocked',
       ),
-      image: new Promise((resolve) => {
-        const image = new Image()
-        image.onload = () => resolve('loaded')
-        image.onerror = () => resolve('blocked')
-        image.src = 'https://example.com/favicon.ico'
-      }),
-      code: new Promise((resolve) => {
-        const script = document.createElement('script')
-        script.textContent = 'window.ran = true'
-        document.head.append(script)
-        resolve(window.ran ? 'loaded' : 'blocked')
-      }),
-      // Later, on its own: code that the debugger runs directly is let off this rule.
-      eval: new Promise((resolve) => {
-        setTimeout(() => {
-          try {
-            resolve(new Function('return "loaded"')())
-          } catch {
-            resolve('blocked')
-          }
-        })
-      }),
+      image: await image,
+      code: 'ran' in window ? 'loaded' : 'blocked',
+      eval: await evaluated,
     }
-    return Object.fromEntries(
-      await Promise.all(Object.entries(tries).map(async ([name, answer]) => [name, await answer])),
-    )
   })
   assert.deepEqual(blocked, { fetch: 'blocked', image: 'blocked', code: 'blocked', eval: 'blocked' })
   await page.evaluate(() => void (location.href = 'https://example.com'))
@@ -219,7 +233,7 @@ try {
     '-Command',
     `$ErrorActionPreference = 'Stop'
     $all = Get-CimInstance Win32_Process
-    $ids = @(${window.pid})
+    $ids = @(${open.pid})
     do { $n = $ids.Count; $ids = @($ids + ($all | ? { $ids -contains $_.ParentProcessId }).ProcessId | select -Unique) } while ($ids.Count -gt $n)
     Get-NetTCPConnection | ? { $ids -contains $_.OwningProcess -and $_.State -in 'Established', 'SynSent' } | % { $_.RemoteAddress }`,
   ])
@@ -232,12 +246,12 @@ try {
   step('the window loads nothing from outside, goes nowhere else, and nothing is connected')
   assert.deepEqual(wrong, [])
 
-  await window.stop()
-  window = await start()
-  page = window.page
+  await open.stop()
+  open = await start()
+  page = open.page
   await status(page, 'Renamed', 'Closed')
-  const again = (await call(page, 'state')).value.accounts.find((a) => a.id === id)
-  assert.deepEqual([again.avatar, again.colour], ['initials', '#123456'])
+  const again = (await said(page)).accounts.find((a) => a.id === id)
+  assert.deepEqual([again?.avatar, again?.colour], ['initials', '#123456'])
   const saved = readFileSync(join(data, 'accounts.json'), 'utf8')
   assert.ok(!/token|secret|password/i.test(saved))
   step('after a restart everything is as it was, and only names, folders and looks are saved')
@@ -249,7 +263,7 @@ try {
   console.error(error)
   process.exitCode = 1
 } finally {
-  await window?.stop()
+  await open?.stop()
   for (const account of existsSync(join(data, 'accounts')) ? readdirSync(join(data, 'accounts')) : []) {
     for (const place of ['', 'window']) {
       const folder = join(data, 'accounts', account, place)

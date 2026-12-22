@@ -5,32 +5,41 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { accountColours, artwork } from './tokens.js'
+import { accountColours, artwork } from './tokens.ts'
 
 export const CLI = process.env.VECTORCRAFT_CLI ?? 'C:/Program Files/VectorCraft/vectorcraft-cli.exe'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
 
 /** The colours by the name a script calls them: TERRACOTTA, INK… */
-export const colours = Object.fromEntries(
+export const colours: Partial<Record<string, string>> = Object.fromEntries(
   Object.entries({ ...accountColours, ...artwork }).map(([name, hex]) => [name.toUpperCase(), hex]),
 )
 
 /** Gives a folder for temporary files and deletes it at the end. */
-export function withFolder(use) {
+export function withFolder(use: (folder: string) => void) {
   const folder = mkdtempSync(join(tmpdir(), 'ai-account-manager-'))
   try {
-    return use(folder)
+    use(folder)
   } finally {
     rmSync(folder, { recursive: true })
   }
 }
 
-/** `artboards` are the files to export, one for each artboard. Paths start from the project's folder. */
-export function draw({ script, drawing, size, artboards }) {
+/** Every path starts from the project's folder. */
+interface Drawing {
+  script: string
+  drawing: string
+  /** The side of the document, in points. */
+  size: number
+  /** The files to export, one for each artboard. */
+  artboards: string[]
+}
+
+export function draw({ script, drawing, size, artboards }: Drawing) {
   withFolder((folder) => {
-    const file = (name) => join(folder, name)
-    const named = Object.entries(colours).map(([name, hex]) => `var ${name} = '${hex}';`)
+    const file = (name: string) => join(folder, name)
+    const named = Object.entries(colours).map(([name, hex]) => `var ${name} = '${hex ?? ''}';`)
     writeFileSync(file('script.js'), `${named.join(' ')}\n${readFileSync(join(root, script), 'utf8')}`)
     const steps = [
       { command: 'file.new', params: { width: size, height: size, name: 'Drawing' } },

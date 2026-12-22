@@ -5,18 +5,23 @@ import { defineConfig, devices } from '@playwright/test'
 const windows = process.platform === 'win32'
 const channel = process.env.PLAYWRIGHT_CHANNEL ?? (windows ? 'msedge' : undefined)
 const engine = process.env.PLAYWRIGHT_ENGINE ?? (windows || channel ? 'chromium' : 'webkit')
+const viewport = { width: 1000, height: 700 }
+const onGitHub = Boolean(process.env.CI)
 
 export default defineConfig({
   testDir: 'tests/ui',
-  timeout: 15_000,
+  // The first tests also wait for the engine to get going, which on a new computer took 12 seconds
+  // once. What a test expects still has to happen within five.
+  timeout: onGitHub ? 60_000 : 15_000,
+  expect: { timeout: 5000 },
   fullyParallel: true,
   workers: 4,
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: onGitHub,
   reporter: 'list',
-  use: { viewport: { width: 1000, height: 700 }, reducedMotion: 'reduce', trace: 'retain-on-failure' },
+  use: { viewport, reducedMotion: 'reduce', trace: 'retain-on-failure' },
   projects: [
     engine === 'webkit'
-      ? { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1000, height: 700 } } }
-      : { name: 'chromium', use: { channel } },
+      ? { name: 'webkit', use: { ...devices['Desktop Safari'], viewport } }
+      : { name: 'chromium', use: { ...(channel && { channel }) } },
   ],
 })

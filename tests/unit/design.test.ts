@@ -1,29 +1,22 @@
 // The design system is only worth something if nothing goes around it.
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { files } from '../../design/build.mjs'
-
-const root = new URL('../../', import.meta.url)
-const read = (name) => readFileSync(new URL(name, root), 'utf8').replaceAll('\r\n', '\n')
-const list = (folder, end) =>
-  readdirSync(new URL(folder, root))
-    .filter((name) => name.endsWith(end))
-    .map((name) => folder + name)
+import { files } from '../../design/build.ts'
+import { list, read, said } from '../files.ts'
 
 const page = read('ui/index.html')
 const styles = list('ui/styles/', '.css')
 const scripts = list('src/', '.ts')
 const written = styles.filter((name) => !name.endsWith('/tokens.css'))
-const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
+/** What a pattern finds, by its first group. */
+const found = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map(([, name = '']) => name)
+const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '')
 
 /** [file, property, value] of every line in the styles written by hand. */
 const declarations = written.flatMap((name) =>
-  [...withoutComments(read(name)).matchAll(/([\w-]+):\s*([^;{}]+);/g)].map(([, property, value]) => [
-    name,
-    property,
-    value,
-  ]),
+  [...withoutComments(read(name)).matchAll(/([\w-]+):\s*([^;{}]+);/g)].map(
+    ([, property = '', value = '']): [string, string, string] => [name, property, value],
+  ),
 )
 
 test('what the design system makes is up to date', () => {
@@ -54,10 +47,8 @@ test('type, distances, corners, shadows and layers come from the design system',
 test('every value that is used exists, and every one that exists is used', () => {
   const css = styles.map(read).join('\n')
   const code = scripts.map(read).join('\n')
-  const defined = new Set(
-    [...css.matchAll(/(--[\w-]+):/g), ...code.matchAll(/setProperty\('(--[\w-]+)'/g)].map((m) => m[1]),
-  )
-  const used = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]))
+  const defined = new Set([...found(css, /(--[\w-]+):/g), ...found(code, /setProperty\('(--[\w-]+)'/g)])
+  const used = new Set(found(css, /var\((--[\w-]+)/g))
   assert.deepEqual(
     [...used].filter((name) => !defined.has(name)),
     [],
@@ -70,9 +61,7 @@ test('every value that is used exists, and every one that exists is used', () =>
 
 test('every class in the styles is on something, and every file is loaded', () => {
   const source = page + scripts.map(read).join('\n')
-  const classes = new Set(
-    written.flatMap((name) => [...withoutComments(read(name)).matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1])),
-  )
+  const classes = new Set(written.flatMap((name) => found(withoutComments(read(name)), /\.([a-z][\w-]*)/g)))
   // Made of two parts in the code, or of a value that Rust gives.
   const made = ['account-card', 'account-line', 'small', 'medium', 'large']
   assert.deepEqual(
@@ -83,15 +72,15 @@ test('every class in the styles is on something, and every file is loaded', () =
 })
 
 test('every icon that is used is in the page', () => {
-  const drawn = new Set([...page.matchAll(/<symbol id="([\w-]+)"/g)].map((m) => m[1]))
+  const drawn = new Set(found(page, /<symbol id="([\w-]+)"/g))
   const code = scripts.map(read).join('\n')
-  const inPage = [...page.matchAll(/<use href="#([\w-]+)"/g)]
-  const inCode = [...code.matchAll(/\b(?:icon|item)\('([\w-]+)'/g)]
-  const used = new Set([...inPage, ...inCode].map((m) => m[1]))
+  const inPage = found(page, /<use href="#([\w-]+)"/g)
+  const inCode = found(code, /\b(?:icon|item)\('([\w-]+)'/g)
+  const used = new Set([...inPage, ...inCode])
   // Some are chosen in the code, between two of them or by the name of a layout.
   for (const id of drawn) if (code.includes(`'${id}'`)) used.add(id)
   // Every app has its own, with the app's id for a name.
-  for (const { id } of JSON.parse(read('tests/ui/state.json')).apps) used.add(id)
+  for (const { id } of said().apps) used.add(id)
   assert.deepEqual(
     [...used].filter((id) => !drawn.has(id)),
     [],

@@ -1,9 +1,7 @@
-import { account, edit, expect, openMenu, test } from './fake.js'
-
-const status = (name, value) => (data) => (data.accounts.find((a) => a.name === name).status = value)
+import { account, edit, expect, having, openMenu, test } from './fake.ts'
 
 test('shows each account with its app, its status and its look', async ({ page, start }) => {
-  await start(status('Codex', 'running'))
+  await start(having('Codex', { status: 'running' }))
   await expect(page.locator('.account')).toHaveCount(5)
   const work = account(page, 'Work')
   await expect(work).toContainText('Claude')
@@ -16,7 +14,7 @@ test('shows each account with its app, its status and its look', async ({ page, 
 
 test('a name is only text, whatever is in it', async ({ page, start }) => {
   const name = '<img src=x onerror=alert(1)>'
-  await start((data) => (data.accounts[0].name = name))
+  await start(having('Work', { name }))
   await expect(page.getByText(name, { exact: true })).toBeVisible()
   await expect(page.locator('img[src=x]')).toHaveCount(0)
 })
@@ -27,7 +25,7 @@ test('opens an account and shows how it goes', async ({ page, start, calls, fake
   await expect(account(page, 'Work')).toContainText('Opening…')
   await account(page, 'Work').locator('.account-open').click()
   expect(await calls()).toEqual([['open', { id: 'id-1' }]])
-  await fake(() => (window.fake.data.accounts[0].status = 'running'))
+  await fake(() => window.fake.change('Work', { status: 'running' }))
   await expect(account(page, 'Work')).toContainText('Running')
 })
 
@@ -45,21 +43,21 @@ test('says why an account did not open, without closing what the user is doing',
   await start()
   await fake(() => {
     window.fake.fails.open = 'No app.'
-    window.fake.holds.open = () => new Promise((resolve) => (window.fake.release = resolve))
+    window.fake.hold('open')
   })
   await account(page, 'Work').locator('.account-open').click()
   await edit(page, 'Codex')
-  await fake(() => window.fake.release())
+  await fake(() => window.fake.release?.())
   await expect(page.locator('#toast')).toHaveText("Work didn't open. No app.")
   await expect(page.getByRole('dialog')).toContainText('Edit account')
   await page.keyboard.press('Escape')
   await account(page, 'Work').locator('.account-open').click()
-  await fake(() => window.fake.release())
+  await fake(() => window.fake.release?.())
   await expect(page.getByRole('dialog')).toContainText("Work didn't open")
 })
 
 test('a missing folder is asked about first', async ({ page, start, calls }) => {
-  await start(status('Work', 'missing'))
+  await start(having('Work', { status: 'missing' }))
   await expect(account(page, 'Work')).toContainText('Folder missing')
   await account(page, 'Work').locator('.account-open').click()
   await page.getByRole('button', { name: 'Cancel' }).click()
@@ -85,7 +83,7 @@ test('removing is confirmed, and Enter does not do it by itself', async ({ page,
 })
 
 test('a running account has to be quit first; a normal sign-in is only taken off', async ({ page, start }) => {
-  await start(status('Work', 'running'))
+  await start(having('Work', { status: 'running' }))
   await openMenu(page, 'Work')
   await page.getByRole('menuitem', { name: 'Remove' }).click()
   await expect(page.getByRole('dialog')).toContainText('Work is running')
@@ -107,7 +105,7 @@ test('the filters show one app at a time, and go when there is only one', async 
   await expect(page.locator('.account')).toHaveCount(2)
 })
 
-for (const layout of ['grid', 'list']) {
+for (const layout of ['grid', 'list'] as const) {
   test(`without accounts there is a card that adds the first one (${layout})`, async ({ page, start }) => {
     await start((data) => {
       data.accounts = []
@@ -116,7 +114,9 @@ for (const layout of ['grid', 'list']) {
     const card = page.getByRole('button', { name: 'New account There are no accounts here yet.' })
     await expect(card).toHaveCSS('background-color', 'rgb(249, 87, 97)')
     const crab = card.locator('img')
-    expect(await crab.evaluate((image) => image.decode().then(() => image.naturalWidth > 0))).toBe(true)
+    expect(await crab.evaluate((image: HTMLImageElement) => image.decode().then(() => image.naturalWidth > 0))).toBe(
+      true,
+    )
     await page.keyboard.press('ArrowRight')
     await expect(card).toBeFocused()
     await page.keyboard.press('Enter')

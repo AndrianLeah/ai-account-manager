@@ -36,4 +36,4 @@ The hermit crab changes shells just as the user switches accounts. Coral `#f9576
 
 ## Rebuild
 
-Edit the artboards in VectorCraft. Keep their order and the name of the Coral background path. From the repository root, with the npm dependencies installed, run `node design/icon/build.mjs`. Set `VECTORCRAFT_CLI` if VectorCraft is installed outside its default Windows folder. The script exports the artboards and rebuilds the platform files. Building the app uses the saved files directly.
+Edit the artboards in VectorCraft. Keep their order and the name of the Coral background path. From the repository root, with the npm dependencies installed, run `node design/icon/build.ts`. Set `VECTORCRAFT_CLI` if VectorCraft is installed outside its default Windows folder. The script exports the artboards and rebuilds the platform files. Building the app uses the saved files directly.

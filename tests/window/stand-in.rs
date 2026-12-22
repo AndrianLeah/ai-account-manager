@@ -1,4 +1,4 @@
-//! Takes the place of Claude, Codex and VS Code in tests/window/run.mjs. It does what the test looks
+//! Takes the place of Claude, Codex and VS Code in tests/window/run.ts. It does what the test looks
 //! at: notes what it was told, leaves the file every app leaves in a folder it uses, and holds the
 //! lock until a file called `quit` appears there.
 

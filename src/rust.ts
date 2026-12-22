@@ -1,4 +1,4 @@
-// What Rust and the window say to each other. `tests/unit/rust.test.js` compares this with Rust.
+// What Rust and the window say to each other. `tests/unit/rust.test.ts` compares this with Rust.
 
 export type AppId = 'claude' | 'codex' | 'vscode'
 export type Status = 'running' | 'closed' | 'new' | 'missing' | 'unavailable'
