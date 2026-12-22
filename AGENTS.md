@@ -56,7 +56,9 @@ The rules, which `tests/unit/design.test.ts` checks:
 
 `node design/avatars/build.ts` draws the avatars again with VectorCraft, and `node design/icon/build.ts` the icon, whose drawing is `design/icon/icon.vectorcraft`, with its copies for the window in `ui/icon`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` or `ui/icon` by hand.
 
-The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git lfs install` once to get them.
+`design/social-preview.pcraft` (PhotoCraft) is the picture that links to the repository show. Export it as `design/social-preview.png`, which Git ignores, and upload that in Settings, General, Social preview.
+
+The drawings themselves (`.figcraft`, `.vectorcraft`, `.pcraft`) are in Git LFS: run `git lfs install` once to get them.
 
 ## Tests
 

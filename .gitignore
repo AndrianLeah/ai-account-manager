@@ -3,3 +3,5 @@ target/
 src-tauri/gen/
 ui/js/
 test-results/
+# Exported from the .pcraft next to it, to be uploaded in the repository's settings.
+design/social-preview.png
