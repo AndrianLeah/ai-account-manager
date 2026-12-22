@@ -204,8 +204,40 @@ test('on a card the name is above the picture, at every size', async ({ page, st
       expect(name.y - whole.y).toBeLessThan(24)
       expect(about.y).toBeGreaterThanOrEqual(name.y + name.height - 1)
       expect(Math.abs(art.y + art.height - whole.y - whole.height)).toBeLessThan(1)
-      const cut = await card.locator('.account-status').evaluate((node) => node.scrollWidth > node.clientWidth)
-      expect(cut, `${size}: the status fits`).toBe(false)
+    }
+  }
+})
+
+test('a card always shows the whole status, whatever the app and the font', async ({ page, start }) => {
+  await start((data) => {
+    const statuses = ['running', 'opening', 'closed', 'new', 'missing', 'unavailable']
+    const [account] = data.accounts
+    data.accounts = data.apps.flatMap((app) =>
+      statuses.map((status) => ({ ...account, id: `${app.id}-${status}`, app: app.id, status })),
+    )
+  })
+  // Many Linux computers have a wider font than Windows: this one is as wide.
+  for (const font of ['', 'Verdana, "DejaVu Sans"']) {
+    for (const size of ['small', 'medium', 'large']) {
+      await page.evaluate(
+        ([font, size]) => {
+          document.body.style.fontFamily = font
+          window.fake.data.view.size = size
+        },
+        [font, size],
+      )
+      await expect(page.locator('.accounts')).toHaveClass(new RegExp(size))
+      const cut = await page.locator('.account-about').evaluateAll((all) =>
+        all
+          .filter((about) => {
+            const [line, status] = [about, about.querySelector('.account-status')].map((n) => n.getBoundingClientRect())
+            const shown =
+              status.top >= line.top - 1 && status.bottom <= line.bottom + 1 && status.right <= line.right + 1
+            return !shown || about.lastChild.scrollWidth > about.lastChild.clientWidth
+          })
+          .map((about) => about.textContent),
+      )
+      expect(cut, `${size} ${font}`).toEqual([])
     }
   }
 })

@@ -69,7 +69,9 @@ async function start() {
     VSCODE_GIT_IPC_HANDLE: 'secret',
   }
   const running = spawn(program, { env, stdio: 'ignore' })
-  for (let tries = 0; ; tries++) {
+  // The first start on a computer that never opened a page like this can be slow.
+  const latest = Date.now() + 60_000
+  for (;;) {
     try {
       const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
       const page = browser.contexts()[0].pages()[0]
@@ -81,7 +83,12 @@ async function start() {
       }
       return { page, stop, pid: running.pid }
     } catch (error) {
-      if (tries > 40 || running.exitCode !== null) throw error
+      if (running.exitCode !== null)
+        throw new Error(`the program closed by itself (${running.exitCode})`, { cause: error })
+      if (Date.now() > latest) {
+        running.kill()
+        throw error
+      }
       await sleep(250)
     }
   }

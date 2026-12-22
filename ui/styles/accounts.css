@@ -148,6 +148,15 @@
   display: flex;
   align-items: center;
 }
+/* One line. When the app and the status don't both fit, the app is the one that goes, out of sight
+   below: its name is also in the tooltip */
+.account-card[data-status] .account-about {
+  flex-wrap: wrap-reverse;
+  align-content: flex-end;
+  column-gap: var(--space-1);
+  height: 20px;
+  overflow: hidden;
+}
 .account-card .account-name {
   padding-right: var(--space-6);
   font-size: var(--name);
@@ -179,9 +188,9 @@
   background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 /* Closed is only a word; anything else is a pill */
-.account-card:is([data-status='closed'], [data-status='new']) .account-status::before {
+.account-card:is([data-status='closed'], [data-status='new']) .account-app::after {
   content: '·';
-  margin: 0 var(--space-1);
+  margin-left: var(--space-1);
 }
 .account-card:not([data-status='closed'], [data-status='new']) .account-status {
   padding: 0 var(--space-2);
@@ -191,12 +200,11 @@
   font-size: var(--font-xs);
   font-weight: var(--weight-medium);
 }
-.account-card:is([data-status='running'], [data-status='opening']) .account-status {
-  margin-left: var(--space-1-5);
+.grid:not(.small) .account-card:is([data-status='running'], [data-status='opening']) .account-about {
+  column-gap: var(--space-1-5);
 }
 .small .account-card:is([data-status='running'], [data-status='opening']) .account-status {
-  margin-left: var(--space-1);
-  padding: 0 var(--space-1-5);
+  padding: 0 var(--space-1);
 }
 .small .account-card .account-status::before {
   margin-right: var(--space-1);
@@ -205,9 +213,7 @@
   background: var(--on-ink-good);
 }
 /* What is wrong needs the whole line */
-.account-card:is([data-status='missing'], [data-status='unavailable']) .account-app,
-.small .account-card[data-status='new'] .account-app,
-.small .account-card[data-status='new'] .account-status::before {
+.account-card:is([data-status='missing'], [data-status='unavailable']) .account-app {
   display: none;
 }
 .account-card:is([data-status='missing'], [data-status='unavailable']) .account-open {

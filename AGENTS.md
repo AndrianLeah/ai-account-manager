@@ -43,6 +43,7 @@ The rules, which `tests/unit/design.test.js` checks:
 - Change the mockup and the window together, and compare them at the same size. After a change to the tokens, import `design/tokens.json` into the mockup too (`variable.import`).
 - The mockup has every screen and every state, dark and light, on the pages Foundations, Components, Screens and States. All of it is made from its components, so change the component and not the copy.
 - The hermit crab is always the full engraving. The simpler drawings are only for very small sizes, such as 20 px in the bar.
+- Every system has its own font, and some are wider: what has to be read is never cut off. If a line is too short for everything, leave out the less important part.
 - The coral of the icon is only for what is about the program itself (`.ours`): the card for the first account and the one about the program in Settings.
 
 `npm run pictures` takes the README's pictures again, from the real window with accounts that don't exist. Run it after a change that shows in them.
