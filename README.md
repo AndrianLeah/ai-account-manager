@@ -50,6 +50,8 @@ What it can open:
 | Codex   | from the Microsoft Store | yes   | there is no desktop app       |
 | VS Code | yes                      | yes   | yes (`.deb`, `.rpm` or Snap)  |
 
+So far it has been used on Windows only. The automatic tests run on macOS and Linux too, but nobody has tried it there yet: if something is wrong, [tell me](../../issues).
+
 ## How to use it
 
 ### 1. Add an account

@@ -5,8 +5,8 @@ description = "Opens Claude, Codex and VS Code with the account you choose, seve
 edition = "2021"
 license = "MIT"
 publish = false
-# Updates come from this repository's latest release. While it is empty, nothing is checked.
-repository = ""
+# Updates come from this repository's latest release.
+repository = "https://github.com/AndrianLeah/ai-account-manager"
 
 [lib]
 name = "ai_account_manager"
