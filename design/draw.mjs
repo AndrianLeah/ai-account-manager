@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { accountColours, artwork } from './tokens.js'
 
-const CLI = process.env.VECTORCRAFT_CLI ?? 'C:/Program Files/VectorCraft/vectorcraft-cli.exe'
+export const CLI = process.env.VECTORCRAFT_CLI ?? 'C:/Program Files/VectorCraft/vectorcraft-cli.exe'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
 

@@ -21,7 +21,7 @@ It opens Claude Desktop and Codex with the account the user chooses. Every accou
 | `src-tauri/src/`          | `commands.rs` what the window can ask, `window.rs` the window, `update.rs`       |
 | `ui/js/`                  | the window, one thing per file. Only `backend.js` talks to Rust                  |
 | `ui/styles/`              | `tokens.css` is made; `components.css` is shared; the rest is one file per part  |
-| `design/`                 | the design system, its mockup, and the drawings of the avatars                   |
+| `design/`                 | the design system, its mockup, the avatars and the icon                          |
 
 Logic that needs no screen (`colour.js`, `look.js`, `navigation.js`) stays free of it, so that it can be tested alone.
 
@@ -40,7 +40,7 @@ The rules, which `tests/unit/design.test.js` checks:
 - A control that is in more than one place is made once, in `ui/js/controls.js`.
 - Change the mockup and the window together, and compare them at the same size. After a change to the tokens, import `design/tokens.json` into the mockup too (`variable.import`).
 
-`node design/avatars/build.mjs` draws the avatars again with VectorCraft. The results are in the repository, so building the program doesn't need it.
+`node design/avatars/build.mjs` draws the avatars again with VectorCraft, and `node design/icon/build.mjs` the icon, whose drawing is `design/icon/icon.vectorcraft`. The results are in the repository, so building the program doesn't need them. Never change a file in `src-tauri/icons` by hand.
 
 The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git lfs install` once to get them.
 

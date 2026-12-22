@@ -2,7 +2,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 
 export default [
-  { ignores: ['**/target/', 'src-tauri/gen/', 'design/icon/', 'design/avatars/avatars.js', 'test-results/'] },
+  { ignores: ['**/target/', 'src-tauri/gen/', 'design/avatars/avatars.js', 'test-results/'] },
   js.configs.recommended,
   {
     rules: {
