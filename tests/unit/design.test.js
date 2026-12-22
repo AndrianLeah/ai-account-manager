@@ -90,6 +90,8 @@ test('every icon that is used is in the page', () => {
   const used = new Set([...inPage, ...inCode].map((m) => m[1]))
   // Some are chosen in the code, between two of them or by the name of a layout.
   for (const id of drawn) if (code.includes(`'${id}'`)) used.add(id)
+  // Every app has its own, with the app's id for a name.
+  for (const { id } of JSON.parse(read('tests/ui/state.json')).apps) used.add(id)
   assert.deepEqual(
     [...used].filter((id) => !drawn.has(id)),
     [],

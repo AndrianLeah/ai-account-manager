@@ -81,7 +81,7 @@ function filterRow({ id, name }, count) {
       data: { filter: id },
       on: { click: () => update({ page: 'accounts', filter: id }) },
     },
-    icon(id === 'all' ? 'people' : 'app'),
+    icon(id === 'all' ? 'people' : id),
     make('span', {}, name),
     make('small', {}, String(count)),
   )

@@ -170,6 +170,17 @@ test('a click elsewhere, or again on its button, closes a menu', async ({ page, 
   await expect(page.locator('#account-menu')).toBeHidden()
 })
 
+test('in the sidebar every app has its own icon', async ({ page, start }) => {
+  await start()
+  const icons = page.locator('#filters use')
+  expect(await icons.evaluateAll((all) => all.map((use) => use.getAttribute('href')))).toEqual([
+    '#people',
+    '#claude',
+    '#codex',
+    '#vscode',
+  ])
+})
+
 test('the sidebar hides, and the window has its buttons except on a Mac', async ({ page, start, calls }) => {
   await start()
   const name = page.locator('.brand:visible')
