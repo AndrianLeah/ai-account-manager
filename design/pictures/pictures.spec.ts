@@ -1,10 +1,12 @@
 // Takes the README's pictures from the real window, with accounts that don't exist, dark and light.
 import { writeFileSync } from 'node:fs'
-import { test } from '../../tests/ui/fake.js'
+import type { Page } from '@playwright/test'
+import type { Account, Everything } from '../../src/rust.ts'
+import { boxOf, test } from '../../tests/ui/fake.ts'
 
-const here = (name) => new URL(name, import.meta.url)
+const here = (name: string) => new URL(name, import.meta.url)
 
-const ACCOUNTS = [
+const ACCOUNTS: (Pick<Account, 'name' | 'app' | 'avatar' | 'status'> & Partial<Account>)[] = [
   { name: 'Work', app: 'claude', avatar: 'fox', status: 'running' },
   { name: 'Personal', app: 'claude', avatar: 'cat', status: 'running' },
   { name: 'Code', app: 'codex', avatar: 'robot', status: 'running' },
@@ -12,7 +14,7 @@ const ACCOUNTS = [
   { name: 'Side project', app: 'claude', avatar: 'knight', status: 'closed' },
   { name: 'Client', app: 'codex', avatar: 'initials', colour: '#a59ddb', status: 'closed' },
 ]
-const accounts = (count) => (data) => {
+const accounts = (count: number) => (data: Everything) => {
   data.accounts = ACCOUNTS.slice(0, count).map((account, i) => ({
     id: `id-${i}`,
     colour: null,
@@ -23,12 +25,13 @@ const accounts = (count) => (data) => {
 }
 
 /** Runs in the page: PNG to WebP, with round corners and a thin edge, so that a light window shows on a white page. */
-async function finish({ png, radius, edge }) {
+async function finish({ png, radius, edge }: { png: string; radius: number; edge: string }) {
   const image = new Image()
   image.src = `data:image/png;base64,${png}`
   await image.decode()
   const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
   const context = canvas.getContext('2d')
+  if (!context) throw new Error('This browser cannot draw')
   context.beginPath()
   context.roundRect(0, 0, image.width, image.height, radius)
   context.clip()
@@ -36,16 +39,20 @@ async function finish({ png, radius, edge }) {
   context.lineWidth = 4
   context.strokeStyle = edge
   context.stroke()
-  return canvas.toDataURL('image/webp', 0.9).split(',')[1]
+  return canvas.toDataURL('image/webp', 0.9).replace(/^.*,/, '')
 }
 
-/** `part`: what the picture is of. Without it, the whole window. */
-async function save(page, name, theme, { part, radius = 12 } = {}) {
+interface Shown {
+  /** What the picture is of. Without it, the whole window. */
+  part?: string
+  radius?: number
+}
+async function save(page: Page, name: string, theme: 'dark' | 'light', { part, radius = 12 }: Shown = {}) {
   await page.mouse.move(0, 0)
   // Whole pixels, inwards: nothing of what is behind the part.
-  const box = part && (await page.locator(part).boundingBox())
-  const [x, y] = box ? [Math.ceil(box.x), Math.ceil(box.y)] : []
-  const clip = box && { x, y, width: Math.floor(box.x + box.width) - x, height: Math.floor(box.y + box.height) - y }
+  const box = await boxOf(page.locator(part ?? 'html'))
+  const [x, y] = [Math.ceil(box.x), Math.ceil(box.y)]
+  const clip = { x, y, width: Math.floor(box.x + box.width) - x, height: Math.floor(box.y + box.height) - y }
   const png = await page.screenshot({ animations: 'disabled', clip })
   const blank = await page.context().newPage()
   const edge = theme === 'dark' ? '#ffffff26' : '#0000001f'
@@ -53,7 +60,7 @@ async function save(page, name, theme, { part, radius = 12 } = {}) {
   writeFileSync(here(`${name}-${theme}.webp`), webp, 'base64')
 }
 
-for (const theme of ['dark', 'light']) {
+for (const theme of ['dark', 'light'] as const) {
   test.describe(theme, () => {
     test.use({ colorScheme: theme })
 
