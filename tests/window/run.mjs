@@ -51,8 +51,13 @@ const freePort = () =>
     })
   })
 
+// The test gets into the window through a port that the web view opens when it is told so. Run by
+// an administrator, as on GitHub, it listens only to a policy of the computer: ci.yml sets that
+// one, and gives its port here.
+const policyPort = Number(process.env.WINDOW_TEST_PORT)
+
 async function start() {
-  const port = await freePort()
+  const port = policyPort || (await freePort())
   const env = {
     ...process.env,
     AI_ACCOUNT_MANAGER_FOLDER: data,
@@ -60,7 +65,7 @@ async function start() {
     APPDATA: roaming,
     USERPROFILE: user,
     WEBVIEW2_USER_DATA_FOLDER: join(temp, 'webview'),
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+    ...(!policyPort && { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }),
     // As if it were started from a terminal inside each of the apps.
     CLAUDECODE: '1',
     CLAUDE_CODE_MESSAGING_TOKEN: 'secret',
@@ -69,8 +74,7 @@ async function start() {
     VSCODE_GIT_IPC_HANDLE: 'secret',
   }
   const running = spawn(program, { env, stdio: 'ignore' })
-  // The first start on a computer that never opened a page like this can be slow.
-  const latest = Date.now() + 60_000
+  const latest = Date.now() + 30_000
   for (;;) {
     try {
       const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
@@ -87,7 +91,7 @@ async function start() {
         throw new Error(`the program closed by itself (${running.exitCode})`, { cause: error })
       if (Date.now() > latest) {
         running.kill()
-        throw error
+        throw new Error('the window opened no port for this test: is it run by an administrator?', { cause: error })
       }
       await sleep(250)
     }

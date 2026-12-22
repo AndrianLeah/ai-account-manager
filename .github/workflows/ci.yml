@@ -41,7 +41,13 @@ jobs:
       - run: npm run check
       - name: Try the real window
         if: runner.os == 'Windows'
+        env:
+          WINDOW_TEST_PORT: 9333
+        # Everything here is run by an administrator, whose web view takes arguments only from this
+        # policy (https://github.com/MicrosoftEdge/WebView2Feedback/issues/5645).
         run: |
           cargo test --manifest-path src-tauri/Cargo.toml -- --ignored on_windows
           npx tauri build --no-bundle
+          # Without this, Git Bash takes /v, /d and /f for paths.
+          MSYS2_ARG_CONV_EXCL='*' reg add 'HKLM\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments' /v ai-account-manager.exe /d "--remote-debugging-port=$WINDOW_TEST_PORT" /f
           npm run test:window
