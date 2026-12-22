@@ -1,64 +1,70 @@
 // The form of an account: its name, its app when it is new, and how it looks.
-import { art, paint } from './art.js'
-import { colourPicker } from './colour-picker.js'
-import { segments } from './controls.js'
-import { $, $$, makeButton, showNearest } from './dom.js'
-import { INITIALS, LookChoice } from './look.js'
+import { art, paint } from './art.ts'
+import type { ChangedAccount, NewAccount } from './backend.ts'
+import { colourPicker } from './colour-picker.ts'
+import { segments } from './controls.ts'
+import { $, $$, $as, find, makeButton, showNearest, touched } from './dom.ts'
+import { INITIALS, LookChoice, type AvatarKind } from './look.ts'
+import { ARROWS } from './navigation.ts'
+import type { Account, App, AppId, Look } from './rust.ts'
+import type { Data } from './store.ts'
 
-const KINDS = [
+const KINDS: { id: AvatarKind; name: string }[] = [
   { id: 'character', name: 'Characters' },
   { id: 'abstract', name: 'Abstract' },
   { id: INITIALS, name: 'Initials' },
 ]
+const RADIO = '[role=radio]'
 const CHOSEN = '[aria-checked="true"]'
 /** What an account of its own means, where it isn't plain. */
-const ABOUT = {
+const ABOUT: Partial<Record<AppId, string>> = {
   vscode:
     'You sign in to Claude and GitHub once, only for this account. It starts with a copy of your settings, and shares your extensions.',
 }
 
 /** One of a group where one is chosen. `choice` is what it chooses. */
-const radio = (name, choice, ...content) =>
+const radio = (name: string, choice: string, ...content: Node[]) =>
   makeButton({ role: 'radio', title: name, 'aria-label': name, data: { choice } }, ...content)
+const choiceOf = (button: HTMLElement) => button.dataset.choice ?? ''
 
 /** Marks the chosen one. Tab reaches it, or the first when none is; the arrows reach the others. */
-function mark(group, chosen) {
-  const buttons = [...group.children]
-  for (const button of buttons) button.setAttribute('aria-checked', button.dataset.choice === chosen)
-  const reached = $(CHOSEN, group) ?? buttons[0]
+function mark(group: HTMLElement, chosen: string | null) {
+  const buttons = $$(RADIO, group)
+  for (const button of buttons) button.setAttribute('aria-checked', String(button.dataset.choice === chosen))
+  const reached = find(CHOSEN, group) ?? buttons[0]
   for (const button of buttons) button.tabIndex = button === reached ? 0 : -1
 }
 
 /** Choosing with a click or with the arrows. */
-function choosing(group, choose) {
+function choosing(group: HTMLElement, choose: (choice: string) => void) {
   group.addEventListener('click', (event) => {
-    const button = event.target.closest('[role=radio]')
-    if (button) choose(button.dataset.choice)
+    const button = touched(event, RADIO)
+    if (button) choose(choiceOf(button))
   })
   group.addEventListener('keydown', (event) => {
-    const buttons = [...group.children]
-    const inLine = buttons.filter((b) => b.offsetTop === buttons[0].offsetTop).length
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -inLine, ArrowDown: inLine }[event.key]
-    if (!step) return
+    const [way, from] = [ARROWS[event.key], touched(event, RADIO)]
+    if (!way || !from) return
     event.preventDefault()
-    const next = buttons[buttons.indexOf(event.target.closest('[role=radio]')) + step]
+    const buttons = $$(RADIO, group)
+    const inLine = buttons.filter((b) => b.offsetTop === buttons[0]?.offsetTop).length
+    const next = buttons[buttons.indexOf(from) + way[0] + way[1] * inLine]
     if (!next) return
-    choose(next.dataset.choice)
-    const chosen = $(CHOSEN, group)
+    choose(choiceOf(next))
+    const chosen = find(CHOSEN, group)
     chosen?.focus()
     showNearest(chosen)
   })
 }
 
 /** Which app the account is for, and whether it is the sign-in that app already has. */
-function appChoice(root, apps, wanted) {
+function appChoice(root: HTMLElement, apps: App[], start: App) {
   const [field, normal] = [$('[data-part=app]', root), $('[data-part=normal]', root)]
-  const box = $('input', normal)
+  const box = $as(HTMLInputElement, 'input', normal)
   const about = $('[data-part=about-app]', field)
-  let app = apps.find((a) => a.id === wanted) ?? apps[0]
+  let app = start
   const choice = segments('App', apps, choose)
-  function choose(id) {
-    app = apps.find((a) => a.id === id)
+  function choose(id: AppId) {
+    app = apps.find((a) => a.id === id) ?? app
     choice.set(id)
     normal.hidden = app.normal_listed
     box.checked = false
@@ -77,17 +83,17 @@ function appChoice(root, apps, wanted) {
 }
 
 /** How the account looks. `name` gives the letters of the initials. */
-function lookChoice(root, offer, start, name) {
-  const part = (selector) => $(selector, root)
+function lookChoice(root: HTMLElement, offer: Data, start: Look, name: () => string) {
+  const part = (selector: string) => $(selector, root)
   const [tiles, standard, recent] = [part('.avatars'), part('[data-colours=standard]'), part('[data-colours=recent]')]
-  const custom = part('[name=custom]')
+  const custom = $as(HTMLInputElement, '[name=custom]', root)
   const choice = new LookChoice(offer, start)
   const kinds = segments('Kind of avatar', KINDS, (kind) => {
     choice.chooseKind(kind)
     draw()
-    showNearest($(CHOSEN, tiles))
+    showNearest(find(CHOSEN, tiles))
   })
-  $('[data-part=avatar] .field-name', root).after(kinds.node)
+  part('[data-part=avatar] .field-name').after(kinds.node)
 
   const picker = colourPicker(part('.colour-picker'), part('.own-colour'), {
     current: () => choice.colour,
@@ -101,9 +107,9 @@ function lookChoice(root, offer, start, name) {
     },
   })
 
-  const swatch = (name, colour) => paint(radio(name, colour), colour)
+  const swatch = (name: string, colour: string) => paint(radio(name, colour), colour)
   standard.append(...offer.colours.map((c) => swatch(c.name, c.value)))
-  let kindShown = null
+  let kindShown: AvatarKind | null = null
 
   function draw() {
     const { kind, isInitials, customised, asksColour, colour, avatar } = choice
@@ -116,12 +122,12 @@ function lookChoice(root, offer, start, name) {
     custom.checked = customised
     if (kind !== kindShown && !isInitials) {
       const ofKind = offer.avatars.filter((a) => a.kind === kind)
-      tiles.replaceChildren(...ofKind.map(({ id }) => radio(id[0].toUpperCase() + id.slice(1), id, art(id))))
+      tiles.replaceChildren(...ofKind.map(({ id }) => radio(id.charAt(0).toUpperCase() + id.slice(1), id, art(id))))
       kindShown = kind
     }
-    for (const tile of tiles.children) paint(tile.firstChild, choice.colourBehind(tile.dataset.choice))
+    for (const tile of $$(RADIO, tiles)) paint($('.art', tile), choice.colourBehind(choiceOf(tile)))
     recent.replaceChildren(...choice.recent.map((c) => swatch(c, c)))
-    $('.own-colours .caption', root).hidden = !choice.recent.length
+    part('.own-colours .caption').hidden = !choice.recent.length
     mark(tiles, avatar)
     for (const group of [standard, recent]) mark(group, picker.isOpen ? null : colour)
   }
@@ -135,7 +141,7 @@ function lookChoice(root, offer, start, name) {
       picker.close()
       choice.colour = colour
       draw()
-      $(CHOSEN, group)?.focus()
+      find(CHOSEN, group)?.focus()
     })
   }
   custom.onchange = () => {
@@ -146,7 +152,7 @@ function lookChoice(root, offer, start, name) {
   }
   // A click elsewhere, or Escape, closes the panel before anything else.
   root.addEventListener('click', (event) => {
-    if (!event.target.closest('.colour-picker, .own-colour')) picker.close()
+    if (!touched(event, '.colour-picker, .own-colour')) picker.close()
   })
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !picker.isOpen) return
@@ -157,24 +163,38 @@ function lookChoice(root, offer, start, name) {
   return { draw, look: () => choice.look }
 }
 
-/**
- * Makes the form for `ask`: what to show, where to start and, when it is sent, `values`. `offer`
- * is Rust's last answer. With `apps` it is a new account's, and starts from the app `app`.
- */
-export function accountForm(offer, { name = '', look, apps, app }) {
-  const root = $('#account-form').content.firstElementChild.cloneNode(true)
-  const input = $('[name=name]', root)
+/** What a dialog asks for, where it starts, and what was chosen in it by the time it is sent. */
+interface Form<Values> {
+  body: HTMLElement
+  focus: HTMLElement
+  values: () => Values
+}
+
+function accountForm(offer: Data, name: string, look: Look): Form<Omit<ChangedAccount, 'id'>> {
+  const root = $('.account-form', document.importNode($as(HTMLTemplateElement, '#account-form').content, true))
+  const input = $as(HTMLInputElement, '[name=name]', root)
   input.maxLength = offer.max_name
   input.value = name
-  let chosenApp = () => ({})
-  if (apps) chosenApp = appChoice(root, apps, app)
-  else for (const part of $$('[data-part=app], [data-part=normal]', root)) part.hidden = true
-  const chosenLook = lookChoice(root, offer, look, () => input.value)
-  input.oninput = chosenLook.draw
+  const chosen = lookChoice(root, offer, look, () => input.value)
+  input.oninput = chosen.draw
   // Its chosen tile can only be brought into view once it is on the screen.
   requestAnimationFrame(() => {
     input.select()
-    showNearest($(`.avatars ${CHOSEN}`, root))
+    showNearest(find(`.avatars ${CHOSEN}`, root))
   })
-  return { body: root, focus: input, values: () => ({ name: input.value, look: chosenLook.look(), ...chosenApp() }) }
+  return { body: root, focus: input, values: () => ({ name: input.value, look: chosen.look() }) }
+}
+
+/** The form of a new account, for one of these apps, from the app `start`. */
+export function newForm(offer: Data, apps: App[], start: App): Form<NewAccount> {
+  const form = accountForm(offer, '', offer.free_look)
+  const chosen = appChoice(form.body, apps, start)
+  return { ...form, values: () => ({ ...form.values(), ...chosen() }) }
+}
+
+/** The form of an account there is already: its app stays what it is. */
+export function editForm(offer: Data, { name, avatar, colour }: Account) {
+  const form = accountForm(offer, name, { avatar, colour })
+  for (const part of $$('[data-part=app], [data-part=normal]', form.body)) part.hidden = true
+  return form
 }

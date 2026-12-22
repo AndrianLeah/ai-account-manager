@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { accountColours, onColour } from '../../design/tokens.js'
-import { fromHsv, isDark, luminance, readCode, toHsv } from '../../ui/js/colour.js'
+import { fromHsv, isDark, luminance, readCode, toHsv } from '../../src/colour.ts'
 
 test('a colour is read however it is typed', () => {
   for (const typed of ['#12ab9f', '12ab9f', ' #12AB9F ']) assert.equal(readCode(typed), '#12ab9f')

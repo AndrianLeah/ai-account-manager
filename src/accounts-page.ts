@@ -1,11 +1,12 @@
 // The accounts, as a grid of cards or as a list, and the filters in the sidebar.
-import { art, crab, paint } from './art.js'
-import { accountMenu, addAccount, openAccount } from './actions.js'
-import { $, icon, make, makeButton } from './dom.js'
-import { shownColour } from './look.js'
-import { appById, onChange, store, update } from './store.js'
+import { art, crab, paint } from './art.ts'
+import { accountMenu, addAccount, openAccount } from './actions.ts'
+import { $, find, icon, make, makeButton } from './dom.ts'
+import { shownColour } from './look.ts'
+import type { Account, Status } from './rust.ts'
+import { appName, onChange, store, update, type Data, type Filter } from './store.ts'
 
-const STATUS = {
+const STATUS: Record<Status | 'opening', string> = {
   running: 'Running',
   opening: 'Opening…',
   closed: 'Closed',
@@ -14,14 +15,13 @@ const STATUS = {
   unavailable: 'App not found',
 }
 
-const statusOf = ({ id, status }) => (store.opening.has(id) && status !== 'running' ? 'opening' : status)
+const statusOf = ({ id, status }: Account) => (store.opening.has(id) && status !== 'running' ? 'opening' : status)
 
-function accountItem(account) {
-  const { data } = store
+function accountItem(account: Account, { avatars, view }: Data) {
   const { id, name } = account
-  const app = appById(account.app).name
+  const app = appName(account.app)
   const status = statusOf(account)
-  const colour = shownColour(data.avatars, account)
+  const colour = shownColour(avatars, account)
   const open = makeButton(
     {
       class: 'account-open',
@@ -39,7 +39,7 @@ function accountItem(account) {
     ),
     make('span', { class: 'account-go button primary', 'aria-hidden': 'true' }, status === 'running' ? 'Show' : 'Open'),
   )
-  const more = makeButton(
+  const more: HTMLElement = makeButton(
     {
       class: 'account-more icon-button',
       'aria-label': `More for ${name}`,
@@ -54,7 +54,7 @@ function accountItem(account) {
     },
     icon('more'),
   )
-  const item = make('div', { class: `account account-${data.view.layout === 'grid' ? 'card' : 'line'}` }, open, more)
+  const item = make('div', { class: `account account-${view.layout === 'grid' ? 'card' : 'line'}` }, open, more)
   item.dataset.status = status
   item.addEventListener('contextmenu', (event) => accountMenu(id, event.clientX, event.clientY))
   return paint(item, colour)
@@ -72,7 +72,7 @@ function firstCard() {
   return make('div', { class: 'account account-card ours' }, add)
 }
 
-function filterRow({ id, name }, count) {
+function filterRow({ id, name }: { id: Filter; name: string }, count: number) {
   const { page, filter } = store
   return makeButton(
     {
@@ -87,19 +87,22 @@ function filterRow({ id, name }, count) {
   )
 }
 
+/** The `data-` attributes of what the keyboard is on. */
+const focused = () => (document.activeElement instanceof HTMLElement ? document.activeElement.dataset : {})
+
 /** Drawing again makes new elements: the keyboard stays on the one it was on. */
-function keepingFocus(draw) {
-  const [[name, id] = []] = Object.entries(document.activeElement?.dataset ?? {})
+function keepingFocus(draw: () => void) {
+  const [name, id] = Object.entries(focused())[0] ?? []
   draw()
-  if (id && !document.activeElement?.dataset[name]) $(`[data-${name}="${CSS.escape(id)}"]`)?.focus()
+  if (name && id && !focused()[name]) find(`[data-${name}="${CSS.escape(id)}"]`)?.focus()
 }
 
 onChange(({ data, page }) => {
   const { accounts, apps, view } = data
   const used = apps.filter((app) => accounts.some((a) => a.app === app.id))
   if (!used.some((app) => app.id === store.filter)) store.filter = 'all'
-  const of = (id) => accounts.filter((a) => id === 'all' || a.app === id)
-  const filters = [{ id: 'all', name: 'All' }, ...(used.length > 1 ? used : [])]
+  const of = (id: Filter) => accounts.filter((a) => id === 'all' || a.app === id)
+  const filters = [{ id: 'all' as const, name: 'All' }, ...(used.length > 1 ? used : [])]
   const shown = of(store.filter)
 
   $('#accounts-page').hidden = page !== 'accounts'
@@ -107,6 +110,6 @@ onChange(({ data, page }) => {
   $('#accounts').className = `accounts ${view.layout === 'grid' || !shown.length ? `grid ${view.size}` : 'list'}`
   keepingFocus(() => {
     $('#filters').replaceChildren(...filters.map((filter) => filterRow(filter, of(filter.id).length)))
-    $('#accounts').replaceChildren(...(shown.length ? shown.map(accountItem) : [firstCard()]))
+    $('#accounts').replaceChildren(...(shown.length ? shown.map((a) => accountItem(a, data)) : [firstCard()]))
   })
 })

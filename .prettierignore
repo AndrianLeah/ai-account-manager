@@ -8,6 +8,7 @@ src-tauri/icons
 ui/styles/tokens.css
 ui/avatars*
 ui/icon
+ui/js
 ui/colours.json
 tests/ui/state.json
 test-results

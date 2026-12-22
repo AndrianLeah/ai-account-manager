@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ARROWS, nearest } from '../../ui/js/navigation.js'
+import { ARROWS, nearest } from '../../src/navigation.ts'
 
 const box = (column, row, width = 100) => ({ x: column * 120, y: row * 120, width, height: 100 })
 const go = (from, boxes, key) => boxes.indexOf(nearest(from, boxes, ARROWS[key]))

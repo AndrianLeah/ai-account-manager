@@ -1,8 +1,10 @@
 import js from '@eslint/js'
+import { defineConfig } from 'eslint/config'
 import globals from 'globals'
+import ts from 'typescript-eslint'
 
-export default [
-  { ignores: ['**/target/', 'src-tauri/gen/', 'design/avatars/avatars.js', 'test-results/'] },
+export default defineConfig(
+  { ignores: ['**/target/', 'src-tauri/gen/', 'design/avatars/avatars.js', 'test-results/', 'ui/js/'] },
   js.configs.recommended,
   {
     rules: {
@@ -13,9 +15,19 @@ export default [
     },
   },
   {
-    files: ['ui/**/*.js'],
-    languageOptions: { globals: globals.browser },
+    files: ['src/**/*.ts'],
+    extends: [ts.configs.strictTypeChecked, ts.configs.stylisticTypeChecked],
+    languageOptions: { parserOptions: { projectService: true } },
     rules: {
+      // What something is gets found out, not claimed.
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      // `() => close()` is fine for a handler, and a handler may take its time.
+      '@typescript-eslint/no-confusing-void-expression': [
+        'error',
+        { ignoreArrowShorthand: true, ignoreVoidReturningFunctions: true },
+      ],
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
       // A name typed by someone must never become part of the page's own code.
       'no-restricted-properties': [
         'error',
@@ -27,17 +39,17 @@ export default [
       'no-eval': 'error',
       'no-implied-eval': 'error',
       'no-new-func': 'error',
-      // Only backend.js reaches outside of the page.
+      // Only backend.ts reaches outside of the page.
       'no-restricted-globals': ['error', 'fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'localStorage'],
     },
   },
   {
-    files: ['ui/**/*.js'],
-    ignores: ['ui/js/backend.js'],
+    files: ['src/**/*.ts'],
+    ignores: ['src/backend.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
-        { selector: 'Identifier[name="__TAURI__"]', message: 'Only backend.js talks to the program.' },
+        { selector: 'Identifier[name="__TAURI__"]', message: 'Only backend.ts talks to the program.' },
       ],
     },
   },
@@ -46,4 +58,4 @@ export default [
     files: ['tests/{ui,window}/**', 'design/pictures/**'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
-]
+)

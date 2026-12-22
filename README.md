@@ -147,7 +147,7 @@ What it can't do: protect accounts from a program that already runs as you on th
 
 ## For developers
 
-You need [Rust](https://rustup.rs), Node.js and [Tauri's system libraries](https://tauri.app/start/prerequisites/).
+You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22.18 or newer and [Tauri's system libraries](https://tauri.app/start/prerequisites/).
 
 ```sh
 npm ci

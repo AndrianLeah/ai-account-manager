@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { INITIALS, LookChoice, initials, shownColour } from '../../ui/js/look.js'
+import { INITIALS, LookChoice, initials, shownColour } from '../../src/look.ts'
 
 const offer = JSON.parse(readFileSync(new URL('../ui/state.json', import.meta.url)))
 const own = (id) => offer.avatars.find((a) => a.id === id).colour

@@ -6,7 +6,7 @@ It opens Claude Desktop, Codex and VS Code with the account the user chooses. Ev
 
 - Sign-ins are never read, copied or saved. The list holds names, folders and looks.
 - The only connections are the ones in `src-tauri/src/update.rs`, to GitHub: the update check, and the installer of a newer version once the user chooses **Update**. Every address is made there. An installer is opened only if its SHA-256 is the one GitHub published, and never silently: it asks the user for each step.
-- The window reaches nothing by itself. A new command goes in `commands.rs`, `build.rs` and `capabilities/default.json`; a test compares the three.
+- The window reaches nothing by itself. A new command goes in `commands.rs`, `build.rs`, `capabilities/default.json` and `src/rust.ts`; tests compare the four.
 - A folder is deleted only through `may_discard` and only to the bin. A path from the list is never trusted.
 - An app is started only through `app/launch.rs`, which leaves out what one of the apps told this program.
 - Every VS Code account has its own `--user-data-dir`, `--shared-data-dir` and `CLAUDE_CONFIG_DIR`. Copies that share the second delete each other's GitHub sign-in, and copies that share the third show each other's Claude account.
@@ -15,17 +15,20 @@ It opens Claude Desktop, Codex and VS Code with the account the user chooses. Ev
 
 ## Where things are
 
-| Folder                    | What it holds                                                                    |
-| ------------------------- | -------------------------------------------------------------------------------- |
-| `src-tauri/src/accounts/` | the list of accounts: `file.rs` reads, saves and repairs it, `look.rs` the looks |
-| `src-tauri/src/app/`      | the apps: where they keep an account, and how to start them with it              |
-| `src-tauri/src/system/`   | what Windows, macOS and Linux do differently, behind the same names              |
-| `src-tauri/src/`          | `commands.rs` what the window can ask, `window.rs` the window, `update.rs`       |
-| `ui/js/`                  | the window, one thing per file. Only `backend.js` talks to Rust                  |
-| `ui/styles/`              | `tokens.css` is made; `components.css` is shared; the rest is one file per part  |
-| `design/`                 | the design system, its mockup, the avatars and the icon                          |
+| Folder                    | What it holds                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| `src-tauri/src/accounts/` | the list of accounts: `file.rs` reads, saves and repairs it, `look.rs` the looks       |
+| `src-tauri/src/app/`      | the apps: where they keep an account, and how to start them with it                    |
+| `src-tauri/src/system/`   | what Windows, macOS and Linux do differently, behind the same names                    |
+| `src-tauri/src/`          | `commands.rs` what the window can ask, `window.rs` the window, `update.rs`             |
+| `src/`                    | the window in TypeScript, one thing per file. Only `backend.ts` talks to Rust          |
+| `ui/`                     | what the program carries: the page, the pictures, and `js/`, which is made from `src/` |
+| `ui/styles/`              | `tokens.css` is made; `components.css` is shared; the rest is one file per part        |
+| `design/`                 | the design system, its mockup, the avatars and the icon                                |
 
-Logic that needs no screen (`colour.js`, `look.js`, `navigation.js`) stays free of it, so that it can be tested alone.
+Logic that needs no screen (`colour.ts`, `look.ts`, `navigation.ts`) stays free of it, so that it can be tested alone.
+
+`tsc` makes `ui/js/` by only taking the types away; building, running and testing the window do that first. It isn't in the repository, so never change it by hand. `src/rust.ts` has the types of all that Rust and the window say to each other. Give a thing its real type instead of going around the checks with `any`, `!` or `as`.
 
 ## Design system
 
@@ -39,7 +42,7 @@ The rules, which `tests/unit/design.test.js` checks:
 
 - Styles use tokens, never a value of their own. Only the size of one single thing, such as a card, may be written where it is used.
 - A look that is needed twice is a component in `components.css`. A screen places components and never restyles them.
-- A control that is in more than one place is made once, in `ui/js/controls.js`.
+- A control that is in more than one place is made once, in `src/controls.ts`.
 - Change the mockup and the window together, and compare them at the same size. After a change to the tokens, import `design/tokens.json` into the mockup too (`variable.import`).
 - The mockup has every screen and every state, dark and light, on the pages Foundations, Components, Screens and States. All of it is made from its components, so change the component and not the copy.
 - The hermit crab is always the full engraving. The simpler drawings are only for very small sizes, such as 20 px in the bar.
@@ -56,14 +59,14 @@ The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git l
 
 `npm run check` runs all of these but the last. Everything has to pass before a commit.
 
-| Command               | What it checks                                                                               |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| `npm run lint`        | ESLint: also that text never becomes markup, and that only `backend.js` leaves the page      |
-| `npm run format`      | puts the format right (Prettier, rustfmt)                                                    |
-| `npm test`            | the logic without a screen, and the design system's rules                                    |
-| `npm run test:ui`     | the window in a browser, with a stand-in for Rust that answers from `tests/ui/state.json`    |
-| `npm run test:rust`   | Clippy and the Rust tests, one of which keeps `state.json` the same as what Rust really says |
-| `npm run test:window` | the program that was built, on Windows, with stand-ins for the apps                          |
+| Command               | What it checks                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `npm run lint`        | the types, and ESLint: also that text never becomes markup, and that only `backend.ts` leaves the page |
+| `npm run format`      | puts the format right (Prettier, rustfmt)                                                              |
+| `npm test`            | the logic without a screen, the design system's rules, and that `src/rust.ts` says what Rust does      |
+| `npm run test:ui`     | the window in a browser, with a stand-in for Rust that answers from `tests/ui/state.json`              |
+| `npm run test:rust`   | Clippy and the Rust tests, one of which keeps `state.json` the same as what Rust really says           |
+| `npm run test:window` | the program that was built, on Windows, with stand-ins for the apps                                    |
 
 When Rust tells the window something new, `UPDATE_FIXTURE=1 cargo test` updates `state.json`.
 

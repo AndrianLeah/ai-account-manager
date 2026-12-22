@@ -1,37 +1,44 @@
 // The panel for any colour. It works in hue, saturation and value, so that a colour keeps its hue
 // on the way to grey or black.
-import { fromHsv, readCode, toHsv } from './colour.js'
-import { $ } from './dom.js'
-import { ARROWS } from './navigation.js'
+import { fromHsv, readCode, toHsv, type Hsv } from './colour.ts'
+import { $, $as, showNearest } from './dom.ts'
+import { ARROWS } from './navigation.ts'
 
-const within = (n) => Math.max(0, Math.min(1, n))
+const within = (n: number) => Math.max(0, Math.min(1, n))
 
-/**
- * `button` opens and closes the panel; `current` is asked for the colour to start from, `change`
- * gets every colour on the way, and `closed` hears when the user is done.
- */
-export function colourPicker(panel, button, { current, change, closed }) {
-  const [shade, hue, code] = [$('.shade', panel), $('.hue', panel), $('[name=code]', panel)]
-  let hsv
+interface Uses {
+  /** The colour to start from. */
+  current: () => string
+  /** Gets every colour on the way. */
+  change: (colour: string) => void
+  /** Hears when the user is done. */
+  closed: () => void
+}
+
+/** `button` opens and closes the panel. */
+export function colourPicker(panel: HTMLElement, button: HTMLElement, { current, change, closed }: Uses) {
+  const shade = $('.shade', panel)
+  const [hue, code] = [$as(HTMLInputElement, '.hue', panel), $as(HTMLInputElement, '[name=code]', panel)]
+  let hsv = toHsv(current())
 
   function draw() {
     const [h, s, v] = hsv
     shade.style.setProperty('--hue', `hsl(${h} 100% 50%)`)
     shade.style.setProperty('--x', `${s * 100}%`)
     shade.style.setProperty('--y', `${(1 - v) * 100}%`)
-    shade.setAttribute('aria-valuenow', Math.round(v * 100))
+    shade.setAttribute('aria-valuenow', String(Math.round(v * 100)))
     shade.setAttribute('aria-valuetext', `Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`)
-    hue.value = h
+    hue.value = String(h)
   }
-  function mix(next) {
+  function mix(next: Hsv) {
     hsv = next
     code.value = fromHsv(hsv)
     draw()
     change(code.value)
   }
-  function show(shown) {
+  function show(shown: boolean) {
     panel.hidden = !shown
-    button.setAttribute('aria-expanded', shown)
+    button.setAttribute('aria-expanded', String(shown))
   }
   function open() {
     hsv = toHsv(current())
@@ -39,7 +46,7 @@ export function colourPicker(panel, button, { current, change, closed }) {
     show(true)
     draw()
     shade.focus({ preventScroll: true })
-    button.scrollIntoView({ block: 'nearest' })
+    showNearest(button)
   }
   function close({ backToButton = false } = {}) {
     if (panel.hidden) return
@@ -63,7 +70,7 @@ export function colourPicker(panel, button, { current, change, closed }) {
     event.preventDefault() // it would send the form
     close({ backToButton: true })
   }
-  shade.onpointerdown = shade.onpointermove = (event) => {
+  shade.onpointerdown = shade.onpointermove = (event: PointerEvent) => {
     if (event.type === 'pointerdown') shade.setPointerCapture(event.pointerId)
     else if (!shade.hasPointerCapture(event.pointerId)) return
     const { x, y, width, height } = shade.getBoundingClientRect()

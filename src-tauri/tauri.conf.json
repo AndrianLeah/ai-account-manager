@@ -3,6 +3,8 @@
   "productName": "AI Account Manager",
   "identifier": "io.github.andrianleah.ai-account-manager",
   "build": {
+    "beforeBuildCommand": "npm run compile",
+    "beforeDevCommand": "npm run compile -- --watch --preserveWatchOutput",
     "frontendDist": "../ui"
   },
   "app": {

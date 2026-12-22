@@ -13,7 +13,7 @@ const list = (folder, end) =>
 
 const page = read('ui/index.html')
 const styles = list('ui/styles/', '.css')
-const scripts = list('ui/js/', '.js')
+const scripts = list('src/', '.ts')
 const written = styles.filter((name) => !name.endsWith('/tokens.css'))
 const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
 
@@ -53,9 +53,9 @@ test('type, distances, corners, shadows and layers come from the design system',
 
 test('every value that is used exists, and every one that exists is used', () => {
   const css = styles.map(read).join('\n')
-  const js = scripts.map(read).join('\n')
+  const code = scripts.map(read).join('\n')
   const defined = new Set(
-    [...css.matchAll(/(--[\w-]+):/g), ...js.matchAll(/setProperty\('(--[\w-]+)'/g)].map((m) => m[1]),
+    [...css.matchAll(/(--[\w-]+):/g), ...code.matchAll(/setProperty\('(--[\w-]+)'/g)].map((m) => m[1]),
   )
   const used = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]))
   assert.deepEqual(
