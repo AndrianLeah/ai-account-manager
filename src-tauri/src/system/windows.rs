@@ -2,6 +2,8 @@ use crate::app::App;
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use windows_sys::Win32::Foundation::CloseHandle;
+use windows_sys::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows_sys::Win32::UI::Shell::{
     SHFileOperationW, ShellExecuteW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_SILENT, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW,
 };
@@ -11,19 +13,25 @@ fn local_data() -> Option<PathBuf> {
     std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
 }
 
-/// Aliases of the Microsoft Store apps: no version in the path, so updates keep them.
 pub fn places(app: App) -> Vec<PathBuf> {
-    let alias = match app {
-        App::Claude => "claude-desktop.exe",
-        App::Codex => "chatgpt-desktop.exe",
-    };
-    local_data().map(|d| d.join(r"Microsoft\WindowsApps").join(alias)).into_iter().collect()
+    // Aliases of the Microsoft Store apps: no version in the path, so updates keep them.
+    let alias = |name: &str| local_data().map(|d| d.join(r"Microsoft\WindowsApps").join(name)).into_iter().collect();
+    match app {
+        App::Claude => alias("claude-desktop.exe"),
+        App::Codex => alias("chatgpt-desktop.exe"),
+        App::VsCode => {
+            // Installed for this user, or for everyone.
+            let folders = [local_data().map(|d| d.join("Programs")), std::env::var_os("ProgramFiles").map(PathBuf::from)];
+            folders.into_iter().flatten().map(|f| f.join(r"Microsoft VS Code\Code.exe")).collect()
+        }
+    }
 }
 
 pub fn main_folder(app: App) -> Option<PathBuf> {
     match app {
         App::Claude => first_child(&local_data()?.join("Claude-Data"), "claude_"),
         App::Codex => Some(first_child(&local_data()?.join("Packages"), "OpenAI.Codex_")?.join(r"LocalCache\Roaming\Codex\web\Codex")),
+        App::VsCode => Some(PathBuf::from(std::env::var_os("APPDATA")?).join("Code")),
     }
 }
 
@@ -32,7 +40,11 @@ fn first_child(folder: &Path, prefix: &str) -> Option<PathBuf> {
     children.map(|e| e.path()).find(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(prefix)))
 }
 
-pub fn not_found(name: &str) -> String {
+pub fn not_found(app: App) -> String {
+    let name = app.name();
+    if app == App::VsCode {
+        return format!("{name} wasn't found. Install it, then open the account again. Its sign-ins are still here.");
+    }
     format!(
         "{name} wasn't found. Install it from the Microsoft Store. If it is already installed, turn it on in Windows \
          Settings: Apps, Advanced app settings, App execution aliases. The account's sign-in is still here."
@@ -43,6 +55,22 @@ pub fn not_found(name: &str) -> String {
 pub fn is_locked(folder: &Path) -> bool {
     let file = std::fs::OpenOptions::new().read(true).write(true).open(folder.join("lockfile"));
     file.is_err_and(|e| e.kind() != std::io::ErrorKind::NotFound)
+}
+
+/// The program that a process runs, if there is such a process.
+pub fn program_of(process: u32) -> Option<PathBuf> {
+    // SAFETY: only asks for a handle, closed below.
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, process) };
+    if handle.is_null() {
+        return None;
+    }
+    let mut path = [0u16; 1024];
+    let mut length = path.len() as u32;
+    // SAFETY: the handle is open, and `length` is the size of `path`.
+    let found = unsafe { QueryFullProcessImageNameW(handle, PROCESS_NAME_WIN32, path.as_mut_ptr(), &mut length) };
+    // SAFETY: opened above and not used again.
+    unsafe { CloseHandle(handle) };
+    (found != 0).then(|| String::from_utf16_lossy(&path[..length as usize]).into())
 }
 
 pub fn discard(folder: &Path) -> Result<(), String> {

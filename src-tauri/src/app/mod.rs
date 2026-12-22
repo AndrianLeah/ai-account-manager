@@ -4,6 +4,7 @@
 //! themselves. Nothing here opens them.
 
 mod launch;
+mod vscode;
 
 use crate::system::{self, make_private, real};
 use launch::Launch;
@@ -15,15 +16,26 @@ use std::path::{Path, PathBuf};
 pub enum App {
     Claude,
     Codex,
+    VsCode,
 }
 
 impl App {
-    pub const ALL: [App; 2] = [App::Claude, App::Codex];
+    pub const ALL: [App; 3] = [App::Claude, App::Codex, App::VsCode];
 
     pub fn name(self) -> &'static str {
         match self {
             App::Claude => "Claude",
             App::Codex => "Codex",
+            App::VsCode => "VS Code",
+        }
+    }
+
+    /// How the saved list and the accounts' folders call it.
+    pub fn id(self) -> &'static str {
+        match self {
+            App::Claude => "claude",
+            App::Codex => "codex",
+            App::VsCode => "vscode",
         }
     }
 
@@ -45,14 +57,17 @@ impl App {
     pub fn window_folder(self, folder: &Path) -> PathBuf {
         match self {
             App::Claude => folder.to_path_buf(),
-            App::Codex => folder.join("window"),
+            App::Codex | App::VsCode => folder.join("window"),
         }
     }
 
     /// Whether the app runs with this account. Without a folder it is the normal sign-in.
     pub fn is_running(self, folder: Option<&Path>) -> bool {
         let window = folder.map(|f| self.window_folder(f)).or_else(|| system::main_folder(self));
-        window.is_some_and(|w| system::is_locked(&w))
+        window.is_some_and(|w| match self {
+            App::Claude | App::Codex => system::is_locked(&w),
+            App::VsCode => vscode::is_running(&w),
+        })
     }
 
     /// Whether the app has ever used this folder: every one it has used has this file.
@@ -62,7 +77,7 @@ impl App {
 
     /// Opens the app with an account, or brings its window forward when it is already open.
     pub fn open(self, folder: Option<&Path>) -> Result<(), String> {
-        let program = self.program().ok_or_else(|| system::not_found(self.name()))?;
+        let program = self.program().ok_or_else(|| system::not_found(self))?;
         if let Some(folder) = folder {
             self.prepare(folder)?;
         }
@@ -72,12 +87,16 @@ impl App {
     fn prepare(self, folder: &Path) -> Result<(), String> {
         make_private(folder)?;
         make_private(&self.window_folder(folder))?;
-        if self == App::Codex {
-            let home = launch::codex_home(folder);
-            make_private(&home)?;
-            prefer_keychain(&home);
+        match self {
+            App::Claude => Ok(()),
+            App::Codex => {
+                let home = launch::codex_home(folder);
+                make_private(&home)?;
+                prefer_keychain(&home);
+                Ok(())
+            }
+            App::VsCode => vscode::prepare(folder),
         }
-        Ok(())
     }
 }
 
@@ -116,6 +135,13 @@ mod tests {
         App::Codex.prepare(&account).unwrap();
         for made in [&account, &account.join("window"), &account.join("home")] {
             assert_eq!(std::fs::metadata(made).unwrap().permissions().mode() & 0o777, 0o700, "{}", made.display());
+        }
+    }
+
+    #[test]
+    fn the_id_is_the_one_in_the_saved_list() {
+        for app in App::ALL {
+            assert_eq!(serde_json::to_value(app).unwrap(), app.id());
         }
     }
 

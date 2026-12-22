@@ -35,6 +35,15 @@
       "name": "Codex",
       "normal": true,
       "status": "closed"
+    },
+    {
+      "app": "vscode",
+      "avatar": "robot",
+      "colour": null,
+      "id": "id-5",
+      "name": "VS Code",
+      "normal": true,
+      "status": "closed"
     }
   ],
   "apps": [
@@ -48,6 +57,12 @@
       "id": "codex",
       "installed": true,
       "name": "Codex",
+      "normal_listed": true
+    },
+    {
+      "id": "vscode",
+      "installed": true,
+      "name": "VS Code",
       "normal_listed": true
     }
   ],
@@ -384,7 +399,7 @@
     }
   ],
   "free_look": {
-    "avatar": "robot",
+    "avatar": "ghost",
     "colour": null
   },
   "max_name": 40,

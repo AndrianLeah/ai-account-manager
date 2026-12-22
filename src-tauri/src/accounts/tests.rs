@@ -43,11 +43,11 @@ fn many_accounts_survive_a_restart() {
     assert!(list.take_notice().is_none(), "a first start is not a problem to report");
     list.add_installed(&App::ALL).unwrap();
     for n in 0..20 {
-        list.add(&format!("Account \"{n}\" è"), App::ALL[n % 2], false, look("cat")).unwrap();
+        list.add(&format!("Account \"{n}\" è"), App::ALL[n % App::ALL.len()], false, look("cat")).unwrap();
     }
     let again = Accounts::load(root.path());
     assert_eq!(again.all(), list.all());
-    assert_eq!(again.all().len(), 22);
+    assert_eq!(again.all().len(), 20 + App::ALL.len());
     assert_eq!(again.folders().collect::<HashSet<_>>().len(), 20, "every account has a folder of its own");
 }
 

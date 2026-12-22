@@ -1,4 +1,5 @@
 use super::home;
+use super::unix::folder_name;
 pub use super::unix::{is_locked, not_found};
 use crate::app::App;
 use std::path::{Path, PathBuf};
@@ -8,12 +9,18 @@ pub fn places(app: App) -> Vec<PathBuf> {
     match app {
         App::Claude => vec!["/usr/bin/claude-desktop".into()],
         App::Codex => vec![], // there is no desktop app for Linux to open
+        App::VsCode => vec!["/usr/bin/code".into(), "/snap/bin/code".into()],
     }
 }
 
 pub fn main_folder(app: App) -> Option<PathBuf> {
     let settings = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| Some(home()?.join(".config")))?;
-    Some(settings.join(app.name()))
+    Some(settings.join(folder_name(app)))
+}
+
+/// The program that a process runs, if there is such a process.
+pub fn program_of(process: u32) -> Option<PathBuf> {
+    std::fs::read_link(format!("/proc/{process}/exe")).ok()
 }
 
 pub fn discard(folder: &Path) -> Result<(), String> {

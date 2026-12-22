@@ -1,5 +1,6 @@
 //! What macOS and Linux have in common.
 
+use crate::app::App;
 use std::path::Path;
 
 /// `SingletonLock` is a link to "computer-process id".
@@ -14,6 +15,15 @@ fn is_alive(process: i32) -> bool {
     process > 0 && (unsafe { libc::kill(process, 0) } == 0 || std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM))
 }
 
-pub fn not_found(name: &str) -> String {
+/// How each app calls the folder of its normal sign-in.
+pub fn folder_name(app: App) -> &'static str {
+    match app {
+        App::VsCode => "Code",
+        App::Claude | App::Codex => app.name(),
+    }
+}
+
+pub fn not_found(app: App) -> String {
+    let name = app.name();
     format!("{name} wasn't found. Install it, then open the account again. Its sign-in is still here.")
 }

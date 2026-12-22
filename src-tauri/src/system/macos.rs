@@ -1,4 +1,5 @@
 use super::home;
+use super::unix::folder_name;
 pub use super::unix::{is_locked, not_found};
 use crate::app::App;
 use std::path::{Path, PathBuf};
@@ -8,13 +9,22 @@ pub fn places(app: App) -> Vec<PathBuf> {
     let names: &[&str] = match app {
         App::Claude => &["Claude.app"],
         App::Codex => &["Codex.app", "ChatGPT.app"],
+        App::VsCode => &["Visual Studio Code.app"],
     };
     let folders = [Some(PathBuf::from("/")), home()].into_iter().flatten().map(|f| f.join("Applications"));
     folders.flat_map(|f| names.iter().map(move |n| f.join(n))).collect()
 }
 
 pub fn main_folder(app: App) -> Option<PathBuf> {
-    Some(home()?.join("Library/Application Support").join(app.name()))
+    Some(home()?.join("Library/Application Support").join(folder_name(app)))
+}
+
+/// The program that a process runs, if there is such a process.
+pub fn program_of(process: u32) -> Option<PathBuf> {
+    let mut path = [0u8; libc::PROC_PIDPATHINFO_MAXSIZE as usize];
+    // SAFETY: the size given is the one of `path`.
+    let length = unsafe { libc::proc_pidpath(process.try_into().ok()?, path.as_mut_ptr().cast(), path.len() as u32) };
+    (length > 0).then(|| String::from_utf8_lossy(&path[..length as usize]).into_owned().into())
 }
 
 pub fn discard(folder: &Path) -> Result<(), String> {

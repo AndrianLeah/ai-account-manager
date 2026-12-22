@@ -104,6 +104,9 @@
   color: var(--quiet);
   font-size: var(--font-xs);
 }
+.field > .caption {
+  padding: 0;
+}
 
 /* Segments: one of a few choices is on */
 .segments {

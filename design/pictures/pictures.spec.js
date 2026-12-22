@@ -8,7 +8,7 @@ const ACCOUNTS = [
   { name: 'Work', app: 'claude', avatar: 'fox', status: 'running' },
   { name: 'Personal', app: 'claude', avatar: 'cat', status: 'running' },
   { name: 'Code', app: 'codex', avatar: 'robot', status: 'running' },
-  { name: 'Studio', app: 'claude', avatar: 'bloom', colour: '#4468b8', status: 'closed' },
+  { name: 'Studio', app: 'vscode', avatar: 'bloom', colour: '#4468b8', status: 'closed' },
   { name: 'Side project', app: 'claude', avatar: 'knight', status: 'closed' },
   { name: 'Client', app: 'codex', avatar: 'initials', colour: '#a59ddb', status: 'closed' },
 ]

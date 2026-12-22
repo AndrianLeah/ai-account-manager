@@ -50,7 +50,7 @@ export async function addAccount() {
   const { apps, free_look: look } = store.data
   const installed = apps.filter((a) => a.installed)
   if (!installed.length) {
-    return tell('Nothing to open yet', 'Install Claude or Codex on this computer, then add an account.')
+    return tell('Nothing to open yet', 'Install Claude, Codex or VS Code on this computer, then add an account.')
   }
   const form = accountForm(store.data, { look, apps: installed, app: store.filter })
   let id

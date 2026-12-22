@@ -50,7 +50,7 @@ impl Account {
 
 /// The name of an account's own folder. The app is in it, so that a lost list can be made again.
 pub fn folder_name(app: App, id: &str) -> String {
-    format!("{}-{id}", app.name().to_lowercase())
+    format!("{}-{id}", app.id())
 }
 
 /// The app and the id that a folder's name tells.

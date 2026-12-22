@@ -18,7 +18,7 @@ test('adds an account with the look on offer and opens it', async ({ page, start
   const look = await page.evaluate(() => window.fake.data.free_look)
   expect(await calls()).toEqual([
     ['add', { name: 'Studio', app: 'codex', normal: false, look }],
-    ['open', { id: 'id-5' }],
+    ['open', { id: 'id-6' }],
   ])
 })
 
@@ -39,9 +39,23 @@ test('offers the sign-in an app already has only while it is not on the list', a
 })
 
 test('with one app installed there is nothing to choose', async ({ page, start }) => {
-  await start((data) => (data.apps[1].installed = false))
+  await start((data) => data.apps.forEach((app) => (app.installed = app.id === 'claude')))
   await newAccount(page)
   await expect(page.locator('[data-part=app]')).toBeHidden()
+})
+
+test('says what a VS Code account shares, unless it is the normal sign-in', async ({ page, start }) => {
+  await start((data) => {
+    data.accounts = data.accounts.filter((a) => a.app !== 'vscode')
+    data.apps[2].normal_listed = false
+  })
+  await newAccount(page)
+  const about = page.locator('[data-part=about-app]')
+  await expect(about).toBeEmpty()
+  await choice(page, 'VS Code').click()
+  await expect(about).toContainText('only for this account')
+  await dialog(page).getByRole('checkbox', { name: 'Use the sign-in VS Code already has' }).check()
+  await expect(about).toBeEmpty()
 })
 
 test('with no app installed it says what to do', async ({ page, start }) => {

@@ -8,7 +8,7 @@ mod this;
 #[cfg(unix)]
 mod unix;
 
-pub use this::{discard, is_locked, main_folder, not_found, open_page, places, start_installer, INSTALLER};
+pub use this::{discard, is_locked, main_folder, not_found, open_page, places, program_of, start_installer, INSTALLER};
 
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};

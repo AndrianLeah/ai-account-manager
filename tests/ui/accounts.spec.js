@@ -4,7 +4,7 @@ const status = (name, value) => (data) => (data.accounts.find((a) => a.name === 
 
 test('shows each account with its app, its status and its look', async ({ page, start }) => {
   await start(status('Codex', 'running'))
-  await expect(page.locator('.account')).toHaveCount(4)
+  await expect(page.locator('.account')).toHaveCount(5)
   const work = account(page, 'Work')
   await expect(work).toContainText('Claude')
   await expect(work).toContainText('Closed')
@@ -98,7 +98,7 @@ test('a running account has to be quit first; a normal sign-in is only taken off
 test('the filters show one app at a time, and go when there is only one', async ({ page, start, fake }) => {
   await start()
   const filters = page.locator('#filters .row')
-  await expect(filters).toHaveText([/All\s*4/, /Claude\s*2/, /Codex\s*2/])
+  await expect(filters).toHaveText([/All\s*5/, /Claude\s*2/, /Codex\s*2/, /VS Code\s*1/])
   await filters.nth(2).click()
   await expect(page.locator('.account')).toHaveCount(2)
   await expect(filters.nth(2)).toHaveAttribute('aria-current', 'true')

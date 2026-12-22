@@ -57,7 +57,7 @@ test('a first answer that fails is asked for again', async ({ page, start, fake 
   await start(undefined, () => (window.fake.fails.state = 'Not now.'))
   await expect(page.locator('#toast')).toHaveText('Not now.')
   await fake(() => delete window.fake.fails.state)
-  await expect(page.locator('.account')).toHaveCount(4)
+  await expect(page.locator('.account')).toHaveCount(5)
 })
 
 test('what was repaired is said once, until it is dismissed', async ({ page, start }) => {
@@ -189,7 +189,7 @@ test('the sidebar hides, and the window has its buttons except on a Mac', async 
 
 test('on a card the name is above the picture, at every size', async ({ page, start }) => {
   await start((data) => {
-    const statuses = ['running', 'new', 'missing', 'unavailable']
+    const statuses = ['running', 'new', 'missing', 'closed', 'unavailable']
     data.accounts.forEach((a, i) => (a.status = statuses[i]))
   })
   for (const size of ['small', 'medium', 'large']) {
@@ -214,7 +214,7 @@ test('the buttons of an account show only on the one in use', async ({ page, sta
   await start()
   const shown = () =>
     page.locator('.account-more').evaluateAll((all) => all.filter((n) => getComputedStyle(n).opacity === '1').length)
-  await expect(page.locator('.account')).toHaveCount(4)
+  await expect(page.locator('.account')).toHaveCount(5)
   expect(await shown()).toBe(0)
   await page.keyboard.press('ArrowRight')
   expect(await shown()).toBe(1)

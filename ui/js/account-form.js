@@ -11,6 +11,11 @@ const KINDS = [
   { id: INITIALS, name: 'Initials' },
 ]
 const CHOSEN = '[aria-checked="true"]'
+/** What an account of its own means, where it isn't plain. */
+const ABOUT = {
+  vscode:
+    'You sign in to Claude and GitHub once, only for this account. It starts with a copy of your settings, and shares your extensions.',
+}
 
 /** One of a group where one is chosen. `choice` is what it chooses. */
 const radio = (name, choice, ...content) =>
@@ -49,6 +54,7 @@ function choosing(group, choose) {
 function appChoice(root, apps, wanted) {
   const [field, normal] = [$('[data-part=app]', root), $('[data-part=normal]', root)]
   const box = $('input', normal)
+  const about = $('[data-part=about-app]', field)
   let app = apps.find((a) => a.id === wanted) ?? apps[0]
   const choice = segments('App', apps, choose)
   function choose(id) {
@@ -57,9 +63,15 @@ function appChoice(root, apps, wanted) {
     normal.hidden = app.normal_listed
     box.checked = false
     $('.field-name', normal).textContent = `Use the sign-in ${app.name} already has`
+    tellAbout()
   }
-  field.append(choice.node)
-  field.hidden = apps.length < 2
+  function tellAbout() {
+    about.textContent = box.checked ? '' : (ABOUT[app.id] ?? '')
+    choice.node.hidden = apps.length < 2
+    field.hidden = apps.length < 2 && !about.textContent
+  }
+  box.onchange = tellAbout
+  about.before(choice.node)
   choose(app.id)
   return () => ({ app: app.id, normal: !normal.hidden && box.checked })
 }

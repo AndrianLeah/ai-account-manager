@@ -1,6 +1,6 @@
 # Working on AI Account Manager
 
-It opens Claude Desktop and Codex with the account the user chooses. Every account has a folder of its own, where the app itself keeps the sign-in.
+It opens Claude Desktop, Codex and VS Code with the account the user chooses. Every account has a folder of its own, where the app itself keeps the sign-in.
 
 ## What must stay true
 
@@ -8,7 +8,9 @@ It opens Claude Desktop and Codex with the account the user chooses. Every accou
 - The only connections are the ones in `src-tauri/src/update.rs`, to GitHub: the update check, and the installer of a newer version once the user chooses **Update**. Every address is made there. An installer is opened only if its SHA-256 is the one GitHub published, and never silently: it asks the user for each step.
 - The window reaches nothing by itself. A new command goes in `commands.rs`, `build.rs` and `capabilities/default.json`; a test compares the three.
 - A folder is deleted only through `may_discard` and only to the bin. A path from the list is never trusted.
-- An app is started only through `app/launch.rs`, which leaves out what Claude or Codex told this program.
+- An app is started only through `app/launch.rs`, which leaves out what one of the apps told this program.
+- Every VS Code account has its own `--user-data-dir`, `--shared-data-dir` and `CLAUDE_CONFIG_DIR`. Copies that share the second delete each other's GitHub sign-in, and copies that share the third show each other's Claude account.
+- A new account starts only with the copies that `app/vscode.rs` names, never with a file where an app keeps sign-ins.
 - Never try things on real accounts: use `AI_ACCOUNT_MANAGER_FOLDER`, or the tests.
 
 ## Where things are
@@ -16,7 +18,7 @@ It opens Claude Desktop and Codex with the account the user chooses. Every accou
 | Folder                    | What it holds                                                                    |
 | ------------------------- | -------------------------------------------------------------------------------- |
 | `src-tauri/src/accounts/` | the list of accounts: `file.rs` reads, saves and repairs it, `look.rs` the looks |
-| `src-tauri/src/app/`      | Claude and Codex: where they keep an account, and how to start them with it      |
+| `src-tauri/src/app/`      | the apps: where they keep an account, and how to start them with it              |
 | `src-tauri/src/system/`   | what Windows, macOS and Linux do differently, behind the same names              |
 | `src-tauri/src/`          | `commands.rs` what the window can ask, `window.rs` the window, `update.rs`       |
 | `ui/js/`                  | the window, one thing per file. Only `backend.js` talks to Rust                  |
@@ -60,7 +62,7 @@ The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git l
 | `npm test`            | the logic without a screen, and the design system's rules                                    |
 | `npm run test:ui`     | the window in a browser, with a stand-in for Rust that answers from `tests/ui/state.json`    |
 | `npm run test:rust`   | Clippy and the Rust tests, one of which keeps `state.json` the same as what Rust really says |
-| `npm run test:window` | the program that was built, on Windows, with stand-ins for Claude and Codex                  |
+| `npm run test:window` | the program that was built, on Windows, with stand-ins for the apps                          |
 
 When Rust tells the window something new, `UPDATE_FIXTURE=1 cargo test` updates `state.json`.
 
