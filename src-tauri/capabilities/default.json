@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "All that the window may do: move and close itself, and call the launcher's own commands. No files, no shell, no network.",
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "allow-state",
+    "allow-open",
+    "allow-add",
+    "allow-rename",
+    "allow-remove",
+    "allow-set-view",
+    "allow-check-update",
+    "allow-show-update"
+  ]
+}

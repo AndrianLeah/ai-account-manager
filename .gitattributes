@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.figcraft filter=lfs diff=lfs merge=lfs -text
+*.vectorcraft filter=lfs diff=lfs merge=lfs -text

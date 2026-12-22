@@ -1,0 +1,116 @@
+name: Release
+
+# Pushing a tag like v0.5.0 builds the installers for every system and publishes a release with
+# them. The release stays a draft until every build is attached, so the update check, which reads
+# the latest release, never announces one with files missing.
+#
+# Run by hand (Actions → Release → Run workflow), it is a dry run: every system is built, and the
+# installers are kept with the run, but no release is created and no tag pushed.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# Each job asks for what it needs on top of this.
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Actions are pinned to a commit, so what runs can't change under a tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the version and the address the update check asks
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -n 1)
+          repository=$(sed -n 's/^repository = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but Cargo.toml says $version."
+            exit 1
+          fi
+          if [ "$repository" != "https://github.com/$GITHUB_REPOSITORY" ]; then
+            echo "::error::Cargo.toml's repository is \"$repository\", so this version would never hear about updates."
+            exit 1
+          fi
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --generate-notes
+
+  build:
+    needs: draft
+    # A dry run has no draft to wait for.
+    if: ${{ !cancelled() && (needs.draft.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    permissions:
+      contents: write # attach the files to the release
+      id-token: write # sign the attestations
+      attestations: write # store them with the repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, targets: x86_64-pc-windows-msvc, target: x86_64-pc-windows-msvc, name: windows-x86_64 }
+          - { os: windows-11-arm, targets: aarch64-pc-windows-msvc, target: aarch64-pc-windows-msvc, name: windows-aarch64 }
+          - { os: macos-latest, targets: 'aarch64-apple-darwin,x86_64-apple-darwin', target: universal-apple-darwin, name: macos }
+          # The oldest Ubuntu there is a runner for, so the builds run on older systems too.
+          - { os: ubuntu-22.04, targets: x86_64-unknown-linux-gnu, target: x86_64-unknown-linux-gnu, name: linux-x86_64 }
+          - { os: ubuntu-22.04-arm, targets: aarch64-unknown-linux-gnu, target: aarch64-unknown-linux-gnu, name: linux-aarch64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.targets }} --no-self-update && rustup default stable
+      - name: Install what the window and the packages need (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils file
+      - run: npm ci --ignore-scripts
+      - run: npx tauri build --target ${{ matrix.target }} -- --locked
+      - name: Gather the installers and their checksums
+        run: |
+          mkdir installers
+          find src-tauri/target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} installers/ \;
+          cd installers
+          for file in *; do mv "$file" "${file// /-}"; done
+          ls -l
+          if command -v sha256sum >/dev/null 2>&1; then sha256sum -- * > ../sums; else shasum -a 256 -- * > ../sums; fi
+          mv ../sums "checksums-${{ matrix.name }}.txt"
+      # A signed record that this workflow built the files from this commit, which anyone can check
+      # with `gh attestation verify`. A private repository on a free plan can't store them.
+      - name: Attest where the files were built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: installers/*
+      - name: Attach to the release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" installers/* --clobber
+      - name: Keep the files with the run (dry run)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: account-launcher-${{ matrix.name }}
+          path: installers/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
