@@ -66,7 +66,7 @@ function appChoice(root: HTMLElement, apps: App[], start: App) {
   function choose(id: AppId) {
     app = apps.find((a) => a.id === id) ?? app
     choice.set(id)
-    normal.hidden = app.normal_listed
+    normal.hidden = !app.normal_free
     box.checked = false
     $('.field-name', normal).textContent = `Use the sign-in ${app.name} already has`
     tellAbout()

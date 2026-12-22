@@ -43,6 +43,9 @@ mkdirSync(join(roaming, 'Code/User'), { recursive: true })
 writeFileSync(join(roaming, 'Code/User/settings.json'), '{ "editor.fontSize": 15 }')
 mkdirSync(join(user, '.claude'), { recursive: true })
 writeFileSync(join(user, '.claude/CLAUDE.md'), 'Be kind.')
+// Of the three apps, only Claude has been used.
+mkdirSync(join(local, 'Claude-Data/claude_1'), { recursive: true })
+writeFileSync(join(local, 'Claude-Data/claude_1/Local State'), '{}')
 
 const freePort = () =>
   new Promise<number>((resolve, reject) => {
@@ -93,7 +96,7 @@ async function start() {
       return { page, stop, pid: running.pid }
     } catch (error) {
       if (running.exitCode !== null)
-        throw new Error(`the program closed by itself (${running.exitCode})`, { cause: error })
+        throw new Error(`the program closed by itself (${running.exitCode}): is another one open?`, { cause: error })
       if (Date.now() > latest) {
         running.kill()
         throw new Error('the window opened no port for this test: is it run by an administrator?', { cause: error })
@@ -141,8 +144,10 @@ try {
   let { page } = open
   const wrong: string[] = []
   page.on('pageerror', (error) => wrong.push(String(error)))
-  assert.equal(await page.locator('.account').count(), 3)
-  step('the normal sign-ins of the three apps are on the list')
+  assert.deepEqual(await page.locator('.account-name').allTextContents(), ['Claude'])
+  writeFileSync(join(roaming, 'Code/Local State'), '{}')
+  await status(page, 'VS Code', 'Closed')
+  step('only the apps that have been used are on the list, each as soon as it is')
 
   const claude = await add(page, 'Throwaway', 'Claude')
   const codex = await add(page, 'Another', 'Codex')

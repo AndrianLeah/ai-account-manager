@@ -56,7 +56,7 @@ So far it has been used on Windows only. The automatic tests run on macOS and Li
 
 ### 1. Add an account
 
-The account you already use is on the list from the start. To add another, choose **New account**, give it a name and a face, and press **Add and open**.
+The accounts you already use are on the list from the start, one for each app. To add another, choose **New account**, give it a name and a face, and press **Add and open**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/pictures/new-account-dark.webp">

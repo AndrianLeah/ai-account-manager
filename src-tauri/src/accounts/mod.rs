@@ -110,9 +110,9 @@ impl Accounts {
         self.get(id).ok_or_else(|| "This account isn't on the list any more.".into())
     }
 
-    /// Puts the normal sign-in of each installed app on the list, the first time it is seen.
-    pub fn add_installed(&mut self, installed: &[App]) -> Result<(), String> {
-        let new: Vec<App> = installed.iter().copied().filter(|a| !self.content.known.contains(a)).collect();
+    /// Puts the normal sign-in of each app that has one on the list, the first time it is seen.
+    pub fn add_used(&mut self, used: &[App]) -> Result<(), String> {
+        let new: Vec<App> = used.iter().copied().filter(|a| !self.content.known.contains(a)).collect();
         if new.is_empty() {
             return Ok(());
         }

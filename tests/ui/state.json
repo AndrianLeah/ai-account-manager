@@ -51,19 +51,19 @@
       "id": "claude",
       "installed": true,
       "name": "Claude",
-      "normal_listed": true
+      "normal_free": false
     },
     {
       "id": "codex",
       "installed": true,
       "name": "Codex",
-      "normal_listed": true
+      "normal_free": false
     },
     {
       "id": "vscode",
       "installed": true,
       "name": "VS Code",
-      "normal_listed": true
+      "normal_free": false
     }
   ],
   "avatars": [

@@ -26,7 +26,8 @@ export interface App {
   id: AppId
   name: string
   installed: boolean
-  normal_listed: boolean
+  /** Whether it has a sign-in of its own that is not on the list. */
+  normal_free: boolean
 }
 
 export interface Avatar {

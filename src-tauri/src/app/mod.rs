@@ -48,6 +48,12 @@ impl App {
         App::ALL.into_iter().filter(|a| a.program().is_some()).collect()
     }
 
+    /// The installed apps that have been used the normal way. The others have no normal sign-in yet.
+    pub fn used() -> Vec<App> {
+        let main_is_used = |app: &App| system::main_folder(*app).is_some_and(|main| is_used(&main));
+        App::installed().into_iter().filter(main_is_used).collect()
+    }
+
     /// Whether this is the folder of the app's normal sign-in, or one around it.
     pub fn is_main(self, folder: &Path) -> bool {
         system::main_folder(self).is_some_and(|main| main.starts_with(folder) || real(&main).starts_with(real(folder)))
@@ -70,9 +76,9 @@ impl App {
         })
     }
 
-    /// Whether the app has ever used this folder: every one it has used has this file.
+    /// Whether the app has ever used this account's folder.
     pub fn has_used(self, folder: &Path) -> bool {
-        self.window_folder(folder).join("Local State").is_file()
+        is_used(&self.window_folder(folder))
     }
 
     /// Opens the app with an account, or brings its window forward when it is already open.
@@ -98,6 +104,11 @@ impl App {
             App::VsCode => vscode::prepare(folder),
         }
     }
+}
+
+/// Every folder that an app has used for its window has this file.
+fn is_used(window: &Path) -> bool {
+    window.join("Local State").is_file()
 }
 
 /// Codex can keep its sign-in in a plain text file. A new account is told to use the system's

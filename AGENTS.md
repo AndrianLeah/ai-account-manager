@@ -11,6 +11,7 @@ It opens Claude Desktop, Codex and VS Code with the account the user chooses. Ev
 - An app is started only through `app/launch.rs`, which leaves out what one of the apps told this program.
 - Every VS Code account has its own `--user-data-dir`, `--shared-data-dir` and `CLAUDE_CONFIG_DIR`. Copies that share the second delete each other's GitHub sign-in, and copies that share the third show each other's Claude account.
 - A new account starts only with the copies that `app/vscode.rs` names, never with a file where an app keeps sign-ins.
+- An app that is installed isn't an app that has been used. The list and the form offer a normal sign-in only for the ones in `App::used`.
 - Never try things on real accounts: use `AI_ACCOUNT_MANAGER_FOLDER`, or the tests.
 
 ## Where things are

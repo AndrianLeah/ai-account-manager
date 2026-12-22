@@ -39,7 +39,7 @@ struct ShownApp {
     id: App,
     name: &'static str,
     installed: bool,
-    normal_listed: bool,
+    normal_free: bool,
 }
 
 #[derive(Serialize)]
@@ -59,9 +59,9 @@ pub struct Everything {
 }
 
 impl Everything {
-    fn of(list: &mut Accounts, installed: &[App]) -> Everything {
-        let problem = list.add_installed(installed).err();
-        let app = |a: App| ShownApp { id: a, name: a.name(), installed: installed.contains(&a), normal_listed: list.has_normal(a) };
+    fn of(list: &mut Accounts, installed: &[App], used: &[App]) -> Everything {
+        let problem = list.add_used(used).err();
+        let app = |a: App| ShownApp { id: a, name: a.name(), installed: installed.contains(&a), normal_free: used.contains(&a) && !list.has_normal(a) };
         Everything {
             accounts: list.all().iter().map(|a| ShownAccount::of(a, installed)).collect(),
             apps: App::ALL.into_iter().map(app).collect(),
@@ -81,7 +81,7 @@ impl Everything {
 
 #[tauri::command(async)]
 pub fn state(accounts: Shared) -> Everything {
-    Everything::of(&mut lock(&accounts), &App::installed())
+    Everything::of(&mut lock(&accounts), &App::installed(), &App::used())
 }
 
 #[tauri::command(async)]
@@ -142,7 +142,7 @@ mod tests {
         for (name, app, avatar, colour) in [("Work", App::Claude, "fox", None), ("Side projects", App::Codex, "initials", Some("#12ab9f"))] {
             list.add(name, app, false, Look { avatar: avatar.into(), colour: colour.map(String::from) }).unwrap();
         }
-        let mut said = serde_json::to_value(Everything::of(&mut list, &App::ALL)).unwrap();
+        let mut said = serde_json::to_value(Everything::of(&mut list, &App::ALL, &App::ALL)).unwrap();
         // What depends on the moment, the computer and the version.
         for (i, account) in said["accounts"].as_array_mut().unwrap().iter_mut().enumerate() {
             account["id"] = format!("id-{}", i + 1).into();
@@ -159,6 +159,19 @@ mod tests {
         assert_eq!(said, used, "run `UPDATE_FIXTURE=1 cargo test`, then the window's tests");
         let text = said.to_string();
         assert!(!text.contains("folder") && !text.contains(".ai-account-manager"), "where the accounts are is nobody's business");
+    }
+
+    #[test]
+    fn a_normal_sign_in_is_offered_only_when_there_is_one_off_the_list() {
+        let folder = Folder::new();
+        let mut list = Accounts::load(folder.path());
+        list.add_used(&[App::Claude, App::Codex]).unwrap();
+        let codex = list.all()[1].id.clone();
+        list.remove(&codex, |_| Ok(())).unwrap();
+        let shown = Everything::of(&mut list, &App::ALL, &[App::Claude, App::Codex]);
+        let offered: Vec<App> = shown.apps.iter().filter(|a| a.normal_free).map(|a| a.id).collect();
+        assert_eq!(offered, [App::Codex], "Claude is on the list, and VS Code has never been used");
+        assert!(shown.apps.iter().all(|a| a.installed));
     }
 
     #[test]

@@ -23,10 +23,14 @@ test('adds an account with the look on offer and opens it', async ({ page, start
   ])
 })
 
-test('offers the sign-in an app already has only while it is not on the list', async ({ page, start, calls }) => {
+test('offers the sign-in an app already has, when it has one that is not on the list', async ({
+  page,
+  start,
+  calls,
+}) => {
   await start((data) => {
     data.accounts = data.accounts.filter((a) => a.name !== 'Codex')
-    for (const app of data.apps) if (app.id === 'codex') app.normal_listed = false
+    for (const app of data.apps) if (app.id === 'codex') app.normal_free = true
   })
   await newAccount(page)
   const normal = dialog(page).getByRole('checkbox', { name: 'Use the sign-in Codex already has' })
@@ -48,7 +52,7 @@ test('with one app installed there is nothing to choose', async ({ page, start }
 test('says what a VS Code account shares, unless it is the normal sign-in', async ({ page, start }) => {
   await start((data) => {
     data.accounts = data.accounts.filter((a) => a.app !== 'vscode')
-    for (const app of data.apps) if (app.id === 'vscode') app.normal_listed = false
+    for (const app of data.apps) if (app.id === 'vscode') app.normal_free = true
   })
   await newAccount(page)
   const about = page.locator('[data-part=about-app]')

@@ -41,7 +41,7 @@ fn many_accounts_survive_a_restart() {
     let root = Folder::new();
     let mut list = Accounts::load(root.path());
     assert!(list.take_notice().is_none(), "a first start is not a problem to report");
-    list.add_installed(&App::ALL).unwrap();
+    list.add_used(&App::ALL).unwrap();
     for n in 0..20 {
         list.add(&format!("Account \"{n}\" è"), App::ALL[n % App::ALL.len()], false, look("cat")).unwrap();
     }
@@ -67,14 +67,26 @@ fn names_are_checked() {
 fn a_normal_sign_in_taken_off_the_list_stays_off_and_is_never_deleted() {
     let root = Folder::new();
     let mut list = Accounts::load(root.path());
-    list.add_installed(&[App::Claude]).unwrap();
+    list.add_used(&[App::Claude]).unwrap();
     let id = list.all()[0].id.clone();
     list.remove(&id, |_| panic!("the normal sign-in must not be touched")).unwrap();
     let mut list = Accounts::load(root.path());
-    list.add_installed(&[App::Claude]).unwrap();
+    list.add_used(&[App::Claude]).unwrap();
     assert!(list.all().is_empty());
     list.add("Back", App::Claude, true, look("cat")).unwrap();
     assert!(list.add("Twice", App::Claude, true, look("cat")).is_err());
+}
+
+#[test]
+fn an_app_is_on_the_list_once_it_has_been_used() {
+    let root = Folder::new();
+    let mut list = Accounts::load(root.path());
+    list.add_used(&[]).unwrap();
+    assert!(list.all().is_empty());
+    list.add_used(&[App::Claude]).unwrap();
+    let mut list = Accounts::load(root.path());
+    list.add_used(&[App::Claude, App::Codex]).unwrap();
+    assert_eq!(list.all().iter().map(|a| a.app).collect::<Vec<_>>(), [App::Claude, App::Codex]);
 }
 
 #[test]
