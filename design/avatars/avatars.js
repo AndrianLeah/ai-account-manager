@@ -2,11 +2,11 @@
 // row, 150 apart. The artboard's colour is the one the avatar comes with; its name is the file name.
 // The characters share ink, line widths and calm faces; the abstract ones use only ink and cream,
 // so that they go with every colour.
+// The account colours, INK and CREAM come from the design system: ../draw.mjs puts them in.
 
-var INK = '#2b2320', CREAM = '#fcf4e8', WHITE = '#ffffff', PINK = '#eea38c';
+var WHITE = '#ffffff', PINK = '#eea38c';
 var RED = '#cf5a4a', ORANGE = '#e8894a', YELLOW = '#f6cf5f', GOLD = '#e9ae45', NAVY = '#3d4a66', BROWN = '#8f5c3f';
 var PEACH = '#f3c9ae', TAN = '#c98d66';
-var CLAY = '#e08d6f', BLUE = '#7fadd9', GREEN = '#93ab74', MAUVE = '#c792b2', SAND = '#ddb26a', TEAL = '#6fb5ae', LILAC = '#a59ddb', CORAL = '#db8279';
 
 var ox = 0, oy = 0, parts = [], names = [];
 
@@ -82,17 +82,17 @@ function avatar(name, colour, draw) {
 }
 var character = avatar, abstract = avatar;
 
-character('wolf', CLAY, function () {
+character('wolf', TERRACOTTA, function () {
   soft('M12 104L16 80L10 71L17 62L15 20Q15 15 20 18L38 36H62L80 18Q85 15 85 20L83 62L90 71L84 80L88 104Z', '#5f6a7d', 3);
   fill('M22 28l2 16 11 -8zM78 28l-2 16 -11 -8z', '#3c4454'); fill('M15 74Q36 70 43 56L50 64L57 56Q64 70 85 74L88 104H12Z', '#dfe3e8');
   eyes(59, 16, 3.4); brows(51, 15, 4.5); oval(50, 80, 6, 4.4, INK); muzzle(88, 7);
 });
-character('cat', BLUE, function () {
+character('cat', SKY, function () {
   fill('M17 104V44l3 -20c1 -5 5 -6 9 -3l13 11h16l13 -11c4 -3 8 -2 9 3l3 20V104Z', '#3d3a44'); fill('M24 37l2 -10 9 8zM76 37l-2 -10 -9 8z', '#6c6470');
   oval(36, 58, 7.4, 6.4, '#e9d27a'); oval(64, 58, 7.4, 6.4, '#e9d27a'); oval(36, 58, 2, 5.4, INK); oval(64, 58, 2, 5.4, INK);
   fill('M27 50h18v4.6h-18zM55 50h18v4.6h-18z', '#3d3a44'); fill('M46.5 69h7l-3.5 4z', PINK); line('M50 72v3q-1 3.6 -6 2.6M50 75q1 3.6 6 2.6', 2.2, '#b9b3bd'); whiskers(69, '#b9b3bd');
 });
-character('robot', GREEN, function () {
+character('robot', SAGE, function () {
   line('M50 36V22', 3.4, CREAM); dot(50, 19, 5, RED);
   fill('M11 57a5 5 0 0 1 10 0v10a5 5 0 0 1 -10 0zM79 57a5 5 0 0 1 10 0v10a5 5 0 0 1 -10 0z', '#6b7754');
   fill('M18 51a17 17 0 0 1 17 -17h30a17 17 0 0 1 17 17v20a17 17 0 0 1 -17 17h-30a17 17 0 0 1 -17 -17z', CREAM);
@@ -125,7 +125,7 @@ character('cool', CORAL, function () {
   line('M46 62q4 -2 8 0M25 62l-9 -2M75 62l9 -2', 2.6); line('M30 61l4 6M59 61l4 6', 1.8, '#a5a09c'); smirk(82);
 });
 
-character('panda', GREEN, function () {
+character('panda', SAGE, function () {
   dot(23, 38, 13, INK); dot(77, 38, 13, INK); body(CREAM, 36, 30); oval(35, 63, 8, 11, INK, 25); oval(65, 63, 8, 11, INK, -25);
   line('M33 62h6M61 62h6', 2.6, CREAM); oval(50, 74, 5, 3.6, INK); muzzle(81);
 });
@@ -141,7 +141,7 @@ character('frog', MAUVE, function () {
   dot(29, 42, 15, '#6f9d5c'); dot(71, 42, 15, '#6f9d5c'); fill('M8 104V78A42 34 0 0 1 92 78V104Z', '#6f9d5c'); dot(29, 41, 10, CREAM); dot(71, 41, 10, CREAM); dot(29, 43, 5, INK); dot(71, 43, 5, INK);
   fill('M18.4 41A10.6 10.6 0 0 1 39.6 41ZM60.4 41A10.6 10.6 0 0 1 81.6 41Z', '#5c874b'); line('M19 41h20M61 41h20', 2.4); dot(46, 64, 1.5, INK); dot(54, 64, 1.5, INK); line('M28 77Q50 84 72 77', 3);
 });
-character('moon', BLUE, function () {
+character('moon', SKY, function () {
   fill('M66 12A41 41 0 1 0 91 68A35 35 0 0 1 66 12Z', '#f5e3b3'); dot(34, 31, 4.5, '#e2cb91'); dot(24, 78, 3.4, '#e2cb91'); dot(60, 82, 5, '#e2cb91');
   line('M22 55q4.5 4 9 0M42 55q4.5 4 9 0', 2.6); line('M33 67q4 2.4 8 0', 2.6); star4(78, 28, 8, CREAM); star4(90, 46, 5, CREAM);
 });
@@ -153,7 +153,7 @@ character('mushroom', SAND, function () {
   fill('M29 60H71V84Q71 104 50 104Q29 104 29 84Z', CREAM); fill('M6 56Q8 14 50 14Q92 14 94 56Q94 64 86 64H14Q6 64 6 56Z', '#b9483b');
   oval(27, 41, 9, 8, CREAM); oval(55, 28, 10, 8, CREAM); oval(77, 46, 8, 7, CREAM); lids(78, 10, CREAM, 3.8); line('M46 88h8', 2.4);
 });
-character('alien', CLAY, function () {
+character('alien', TERRACOTTA, function () {
   fill('M32 104Q34 90 50 90Q66 90 68 104Z', '#5b8f66'); fill('M50 12Q90 12 87 48Q84 76 62 89Q50 96 38 89Q16 76 13 48Q10 12 50 12Z', '#7bb083');
   oval(33, 54, 9.5, 14, INK, -24); oval(67, 54, 9.5, 14, INK, 24); line('M29 46l4 -2M67 44l4 2', 2.2, '#8b8380'); line('M45 79h10', 2.6);
 });
@@ -173,7 +173,7 @@ character('monster', SAND, function () {
 character('koala', CORAL, function () {
   dot(18, 47, 17, '#8f8d8f'); dot(82, 47, 17, '#8f8d8f'); dot(19, 48, 9.5, '#d9c3ba'); dot(81, 48, 9.5, '#d9c3ba'); body('#aeabab', 33, 30); lids(60, 17, '#aeabab'); oval(50, 69, 7, 10, INK); smile(87, 5, 2.6);
 });
-character('wizard', BLUE, function () {
+character('wizard', SKY, function () {
   fill('M22 50H78V76H22Z', PEACH); fill('M18 60Q34 74 50 68Q66 74 82 60Q84 104 50 104Q16 104 18 60Z', CREAM); eyes(61, 12, 3.2); oval(50, 67, 5.4, 4.2, '#e3a184'); line('M45 80h10', 2.4); line('M33 84q2 8 8 12M67 84q-2 8 -8 12', 2, '#dccfbd');
   fill('M20 48Q37 38 41 10Q55 -1 72 14Q62 15 64 24Q67 40 80 48Z', NAVY); oval(50, 48, 42, 7.5, '#303b54'); star4(52, 25, 7, YELLOW); star4(43, 37, 4, YELLOW);
 });
@@ -181,16 +181,16 @@ character('cactus', TEAL, function () {
   line('M30 78H22Q15 78 15 70V58', 14, '#4f7c55'); line('M70 70H78Q85 70 85 62V50', 14, '#4f7c55'); body('#5f9166', 24, 22); eyes(56, 10); line('M45 66h10', 2.6);
   line('M38 82v5M50 88v5M62 82v5M40 40v4M60 40v4M50 32v4', 2.4, CREAM); dot(14, 50, 4, '#e58f8a'); dot(86, 42, 4, '#e58f8a');
 });
-character('dog', GREEN, function () {
+character('dog', SAGE, function () {
   body(CREAM, 35, 28); oval(65, 58, 12, 15, '#cf9462'); eyes(60, 14); fill('M28 36Q7 32 6 60Q5 86 17 85Q29 83 29 58ZM72 36Q93 32 94 60Q95 86 83 85Q71 83 71 58Z', '#8a5233');
   oval(50, 69, 6.6, 5, INK); muzzle(77, 7); fill('M15 90H85V96H15Z', '#b9483b'); dot(50, 96, 4, GOLD);
 });
-character('octopus', CLAY, function () {
+character('octopus', TERRACOTTA, function () {
   line('M31 72Q30 92 13 89M43 78Q43 98 31 103M57 78Q57 98 69 103M69 72Q70 92 87 89', 13, '#64589b'); fill('M17 48a33 33 0 0 1 66 0V66Q83 80 69 80H31Q17 80 17 66Z', '#7468ae');
   dot(34, 29, 4, '#978bcb'); dot(43, 22, 2.8, '#978bcb'); dot(68, 32, 3.4, '#978bcb'); eyes(55, 13); smirk(66);
 });
 
-character('deer', BLUE, function () {
+character('deer', SKY, function () {
   line('M39 40Q26 30 24 8M27 26Q18 24 13 14M32 33Q22 35 12 30M61 40Q74 30 76 8M73 26Q82 24 87 14M68 33Q78 35 88 30', 4, CREAM); fill('M36 86H64L70 104H30Z', '#7f5236');
   fill('M32 50Q18 40 7 47Q14 60 32 58ZM68 50Q82 40 93 47Q86 60 68 58Z', '#8f5f40'); fill('M29 52Q29 34 50 34Q71 34 71 52L65 82Q62 97 50 97Q38 97 35 82Z', '#a87250');
   oval(50, 86, 11.5, 10.5, CREAM); oval(50, 80, 6, 4.4, INK); muzzle(88, 5); eyes(60, 14, 3.4);
@@ -213,22 +213,22 @@ character('axolotl', TEAL, function () {
 character('chick', MAUVE, function () {
   line('M50 34Q48 24 41 21M50 34V17M50 34Q53 25 60 23', 5, '#efc04e'); fill('M17 74Q4 80 5 94Q17 96 22 86ZM83 74Q96 80 95 94Q83 96 78 86Z', '#d9a03d'); body('#efc04e', 34, 29); eyes(60, 14); brows(52, 13, 3.4); soft('M43 69L50 65L57 69L50 73Z', '#d9762f', 3);
 });
-character('flame', GREEN, function () {
+character('flame', SAGE, function () {
   fill('M52 4Q57 22 71 35Q87 50 85 70Q82 99 50 99Q18 99 15 70Q14 53 27 40Q31 50 38 50Q35 24 52 4Z', '#d8622f'); fill('M50 45Q73 62 71 77Q69 95 50 95Q31 95 29 77Q28 64 50 45Z', '#f3c264'); eyes(75, 9, 3.2); brows(68.5, 8, 2.6); smirk(86);
 });
-character('astronaut', BLUE, function () {
+character('astronaut', SKY, function () {
   fill('M12 104Q12 84 34 84H66Q88 84 88 104Z', '#e9dfd0'); fill('M7 46h10v16h-10a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4zM83 46h10a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-10z', RED); dot(50, 50, 38, CREAM);
   soft('M25 47Q25 31 41 31H59Q75 31 75 47V53Q75 69 59 69H41Q25 69 25 53Z', NAVY, 5); line('M33 46Q35 39 43 38', 4, '#8a9bbd'); dot(66, 60, 2.4, '#8a9bbd'); line('M57 64Q61 64 62 62', 2.4, '#8a9bbd'); fill('M42 92h16v6h-16z', '#5b86b5');
 });
 
-character('raven', CLAY, function () {
+character('raven', TERRACOTTA, function () {
   body('#31343f', 33, 20); soft('M58 48Q82 46 95 62Q78 60 60 66Z', '#6b7180', 3); line('M62 58Q78 55 91 61', 2, '#31343f');
   dot(46, 46, 7.6, '#e3d9c4'); dot(47.5, 46, 4, INK); fill('M37 36H56V42.5H37Z', '#31343f'); line('M38 42.5h17', 2.4, '#1c1e25'); line('M34 80q4 4.5 8 0q4 4.5 8 0q4 4.5 8 0M30 91q4 4.5 8 0q4 4.5 8 0q4 4.5 8 0q4 4.5 8 0', 2.2, '#555b6b');
 });
-character('mouse', BLUE, function () {
+character('mouse', SKY, function () {
   dot(23, 37, 18, '#a59c94'); dot(77, 37, 18, '#a59c94'); dot(23, 37, 11, '#d9a798'); dot(77, 37, 11, '#d9a798'); body('#c4bab0', 33, 32); eyes(62, 13); oval(50, 72, 4, 3.2, '#a85847'); muzzle(79); whiskers(72);
 });
-character('pirate', GREEN, function () {
+character('pirate', SAGE, function () {
   soft('M84 50L95 46L92 53L97 60L85 56Z', '#8f342c', 3); body(TAN, 34, 28); fill('M50 104Q18 104 16 74Q30 82 38 78Q50 72 62 78Q70 82 84 74Q82 104 50 104Z', '#4b3630'); fill('M15 58Q11 22 50 22Q89 22 85 58Q50 44 15 58Z', '#b9483b'); dot(34, 38, 3, CREAM); dot(50, 33, 3, CREAM); dot(66, 38, 3, CREAM);
   line('M58 61L36 51M70 60L83 56', 2.4); oval(64, 65, 8.5, 8, INK); dot(37, 65, 3.5, INK); line('M44 85h12', 2.6, TAN); line('M16 70a4 4 0 1 0 3 7', 2.6, YELLOW);
 });
@@ -263,28 +263,28 @@ abstract('petals', CORAL, function () {
   for (var a = 0; a < 6; a++) { var r = a * Math.PI / 3, x = +(50 + 20 * Math.sin(r)).toFixed(3), y = +(52 - 20 * Math.cos(r)).toFixed(3); oval(x, y, 10, 21, a % 2 ? CREAM : INK, a * 60); }
   dot(50, 52, 7, YELLOW);
 });
-abstract('hills', BLUE, function () { dot(70, 34, 13, CREAM); shade('M4 104V92A35 40 0 0 1 74 92V104Z', CREAM, 50); fill('M34 104V98A31 28 0 0 1 96 98V104Z', INK); });
+abstract('hills', SKY, function () { dot(70, 34, 13, CREAM); shade('M4 104V92A35 40 0 0 1 74 92V104Z', CREAM, 50); fill('M34 104V98A31 28 0 0 1 96 98V104Z', INK); });
 abstract('tiles', SAND, function () {
   fill('M14 50V14A36 36 0 0 1 50 50Z', CREAM); fill('M86 14V50H50A36 36 0 0 1 86 14Z', INK); fill('M14 54H50V90A36 36 0 0 1 14 54Z', INK); dot(68, 72, 18, CREAM);
 });
 abstract('steps', MAUVE, function () {
   fill('M12 104V76a8 8 0 0 1 16 0V104Z', CREAM); fill('M32 104V58a8 8 0 0 1 16 0V104Z', INK); fill('M52 104V40a8 8 0 0 1 16 0V104Z', CREAM); fill('M72 104V22a8 8 0 0 1 16 0V104Z', INK);
 });
-abstract('eclipse', CLAY, function () { dot(38, 52, 27, CREAM); dot(62, 52, 27, INK); fill('M50 27.815A27 27 0 0 1 50 76.185A27 27 0 0 1 50 27.815Z', YELLOW); });
-abstract('pinwheel', GREEN, function () {
+abstract('eclipse', TERRACOTTA, function () { dot(38, 52, 27, CREAM); dot(62, 52, 27, INK); fill('M50 27.815A27 27 0 0 1 50 76.185A27 27 0 0 1 50 27.815Z', YELLOW); });
+abstract('pinwheel', SAGE, function () {
   fill('M50 52V12A20 20 0 0 1 50 52Z', CREAM); fill('M50 52H90A20 20 0 0 1 50 52Z', INK); fill('M50 52V92A20 20 0 0 1 50 52Z', CREAM); fill('M50 52H10A20 20 0 0 1 50 52Z', INK);
 });
 abstract('sunset', LILAC, function () {
   fill('M12 56A38 38 0 0 1 88 56Z', CREAM); line('M16 65H84M23 75H77M34 85H66', 5, CREAM);
 });
 abstract('ripple', TEAL, function () { for (var i = 0; i < 5; i++) line('M10 ' + (24 + i * 15) + 'q10 -11 20 0t20 0t20 0t20 0', 5.5, i % 2 ? INK : CREAM); });
-abstract('prism', BLUE, function () { fill('M50 12L50 88L10 78Z', CREAM); shade('M50 12L50 88L90 78Z', CREAM, 45); fill('M50 88L50 62L10 78Z', INK); shade('M50 88L50 62L90 78Z', INK, 55); });
+abstract('prism', SKY, function () { fill('M50 12L50 88L10 78Z', CREAM); shade('M50 12L50 88L90 78Z', CREAM, 45); fill('M50 88L50 62L10 78Z', INK); shade('M50 88L50 62L90 78Z', INK, 55); });
 abstract('dots', CORAL, function () {
   for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) dot(17 + x * 22, 19 + y * 22, 3.2 + ((x + y) * 1.05), (x + y) % 3 === 2 ? INK : CREAM);
 });
-abstract('hourglass', GREEN, function () { fill('M16 14H84A34 34 0 0 1 16 14Z', CREAM); fill('M16 90H84A34 34 0 0 0 16 90Z', INK); dot(50, 52, 4, CREAM); });
+abstract('hourglass', SAGE, function () { fill('M16 14H84A34 34 0 0 1 16 14Z', CREAM); fill('M16 90H84A34 34 0 0 0 16 90Z', INK); dot(50, 52, 4, CREAM); });
 abstract('knot', SAND, function () { line('M62 52a22 22 0 1 0 -44 0a22 22 0 1 0 44 0', 9, CREAM); line('M82 52a22 22 0 1 0 -44 0a22 22 0 1 0 44 0', 9, INK); line('M41.9 30.1A22 22 0 0 1 56.85 37.86', 9, CREAM); });
-abstract('cube', CLAY, function () { fill('M50 10L86 31L50 52L14 31Z', CREAM); shade('M14 31L50 52V94L14 73Z', CREAM, 50); fill('M86 31L50 52V94L86 73Z', INK); });
+abstract('cube', TERRACOTTA, function () { fill('M50 10L86 31L50 52L14 31Z', CREAM); shade('M14 31L50 52V94L14 73Z', CREAM, 50); fill('M86 31L50 52V94L86 73Z', INK); });
 abstract('bloom', MAUVE, function () {
   shade(disc(50, 32, 20), CREAM, 70); shade(disc(69, 46, 20), CREAM, 70); shade(disc(62, 69, 20), CREAM, 70); shade(disc(38, 69, 20), CREAM, 70); shade(disc(31, 46, 20), CREAM, 70); dot(50, 53, 9, INK);
 });

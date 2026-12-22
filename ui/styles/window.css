@@ -1,0 +1,148 @@
+/* The window's fixed parts: the sidebar, the top bar and the two pages. */
+body {
+  display: flex;
+}
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-bar);
+}
+.bar-space {
+  flex: 1;
+  align-self: stretch;
+}
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--size-sidebar);
+  padding: 0 var(--space-2) var(--space-2);
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+.sidebar nav {
+  flex: 1;
+  overflow: auto;
+}
+.sidebar .row {
+  margin-bottom: var(--space-0-5);
+}
+.sidebar .caption {
+  padding-top: var(--space-4);
+}
+.news {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+.no-sidebar .sidebar,
+body:not(.no-sidebar) .show-sidebar {
+  display: none;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+main .bar {
+  padding-left: var(--space-2);
+}
+.bar-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+}
+.window-buttons {
+  display: flex;
+  align-self: stretch;
+}
+.window-buttons button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+}
+.window-buttons svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+.window-buttons button:hover {
+  background: var(--hover);
+}
+.window-buttons .close:hover {
+  background: var(--danger-fill);
+  color: var(--on-danger);
+}
+/* A Mac draws its own buttons, on the left. */
+.mac .window-buttons {
+  display: none;
+}
+.mac .sidebar .bar,
+.mac.no-sidebar main .bar {
+  --their-room: 76px;
+  padding-left: var(--their-room);
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.page-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 100%;
+  padding: var(--space-6) var(--space-8) var(--space-10);
+}
+
+.settings {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.settings h2 {
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+}
+.setting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.setting-about {
+  flex: 1;
+}
+.setting-about p {
+  margin-top: var(--space-0-5);
+  color: var(--quiet);
+  font-size: var(--font-sm);
+}
+.setting-about .problem {
+  color: var(--danger);
+}
+.setting-about .good {
+  color: var(--good);
+}
+.setting:has(:disabled:not(.button)) {
+  opacity: 0.5;
+}
+.options {
+  width: 260px;
+  padding: var(--space-2);
+}
+.options .option {
+  padding: var(--space-3) var(--space-2) var(--space-1);
+}

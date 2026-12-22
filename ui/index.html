@@ -3,148 +3,250 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Account Launcher</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
+    <title>AI Account Manager</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/components.css" />
+    <link rel="stylesheet" href="styles/window.css" />
+    <link rel="stylesheet" href="styles/accounts.css" />
+    <link rel="stylesheet" href="styles/account-form.css" />
+    <link rel="stylesheet" href="styles/colour-picker.css" />
+    <script type="module" src="js/main.js"></script>
   </head>
   <body>
     <svg class="sprite" aria-hidden="true">
-      <symbol id="i-sidebar" viewBox="0 0 20 20"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5" /><path d="M7.5 4v12" /></symbol>
-      <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></symbol>
-      <symbol id="i-people" viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="2.75" /><path d="M2.5 16c.3-2.8 2.3-4.25 5-4.25S12.2 13.2 12.5 16M13 4.5a2.6 2.6 0 0 1 0 5M14.5 12c1.8.5 2.8 1.9 3 4" /></symbol>
-      <symbol id="i-app" viewBox="0 0 20 20"><rect x="3" y="3.5" width="14" height="13" rx="2.5" /><path d="M3 7.5h14" /></symbol>
-      <symbol id="i-settings" viewBox="0 0 20 20"><path d="M3 6h7M15 6h2M3 14h2M10 14h7" /><circle cx="12.5" cy="6" r="2.25" /><circle cx="7.5" cy="14" r="2.25" /></symbol>
-      <symbol id="i-download" viewBox="0 0 20 20"><path d="M10 3.5v9M6.5 9.25 10 12.75l3.5-3.5M4 16.5h12" /></symbol>
-      <symbol id="i-list" viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" /></symbol>
-      <symbol id="i-grid" viewBox="0 0 20 20"><rect x="3.25" y="3.25" width="5.5" height="5.5" rx="1.25" /><rect x="11.25" y="3.25" width="5.5" height="5.5" rx="1.25" /><rect x="3.25" y="11.25" width="5.5" height="5.5" rx="1.25" /><rect x="11.25" y="11.25" width="5.5" height="5.5" rx="1.25" /></symbol>
-      <symbol id="i-more" viewBox="0 0 20 20"><g class="dots"><circle cx="5" cy="10" r="1.3" /><circle cx="10" cy="10" r="1.3" /><circle cx="15" cy="10" r="1.3" /></g></symbol>
-      <symbol id="i-edit" viewBox="0 0 20 20"><path d="m4 16 .7-3.2L13 4.5a1.75 1.75 0 0 1 2.5 2.5l-8.3 8.3z" /></symbol>
-      <symbol id="i-bin" viewBox="0 0 20 20"><path d="M3.5 5.5h13M8 5.5V3.75h4V5.5M5 5.5l.7 10.75h8.6L15 5.5M8.5 8.5v5M11.5 8.5v5" /></symbol>
-      <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" /></symbol>
-      <symbol id="i-minimise" viewBox="0 0 20 20"><path d="M5 10h10" /></symbol>
-      <symbol id="i-maximise" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1.5" /></symbol>
+      <symbol id="sidebar" viewBox="0 0 20 20">
+        <rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5" />
+        <path d="M7.5 4v12" />
+      </symbol>
+      <symbol id="plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></symbol>
+      <symbol id="people" viewBox="0 0 20 20">
+        <circle cx="7.5" cy="7" r="2.75" />
+        <path d="M2.5 16c.3-2.8 2.3-4.25 5-4.25S12.2 13.2 12.5 16M13 4.5a2.6 2.6 0 0 1 0 5M14.5 12c1.8.5 2.8 1.9 3 4" />
+      </symbol>
+      <symbol id="app" viewBox="0 0 20 20">
+        <rect x="3" y="3.5" width="14" height="13" rx="2.5" />
+        <path d="M3 7.5h14" />
+      </symbol>
+      <symbol id="settings" viewBox="0 0 20 20">
+        <path d="M3 6h7M15 6h2M3 14h2M10 14h7" />
+        <circle cx="12.5" cy="6" r="2.25" />
+        <circle cx="7.5" cy="14" r="2.25" />
+      </symbol>
+      <symbol id="download" viewBox="0 0 20 20"><path d="M10 3.5v9M6.5 9.25 10 12.75l3.5-3.5M4 16.5h12" /></symbol>
+      <symbol id="list" viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" /></symbol>
+      <symbol id="grid" viewBox="0 0 20 20">
+        <rect x="3.25" y="3.25" width="5.5" height="5.5" rx="1.25" />
+        <rect x="11.25" y="3.25" width="5.5" height="5.5" rx="1.25" />
+        <rect x="3.25" y="11.25" width="5.5" height="5.5" rx="1.25" />
+        <rect x="11.25" y="11.25" width="5.5" height="5.5" rx="1.25" />
+      </symbol>
+      <symbol id="more" viewBox="0 0 20 20">
+        <g class="dots">
+          <circle cx="5" cy="10" r="1.3" />
+          <circle cx="10" cy="10" r="1.3" />
+          <circle cx="15" cy="10" r="1.3" />
+        </g>
+      </symbol>
+      <symbol id="edit" viewBox="0 0 20 20"><path d="m4 16 .7-3.2L13 4.5a1.75 1.75 0 0 1 2.5 2.5l-8.3 8.3z" /></symbol>
+      <symbol id="bin" viewBox="0 0 20 20">
+        <path d="M3.5 5.5h13M8 5.5V3.75h4V5.5M5 5.5l.7 10.75h8.6L15 5.5M8.5 8.5v5M11.5 8.5v5" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" /></symbol>
+      <symbol id="minimise" viewBox="0 0 20 20"><path d="M5 10h10" /></symbol>
+      <symbol id="maximise" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1.5" /></symbol>
     </svg>
 
-    <aside id="sidebar" aria-label="Sidebar">
+    <aside class="sidebar" aria-label="Sidebar">
       <div class="bar" data-tauri-drag-region>
-        <button class="icon" data-action="sidebar" aria-label="Hide sidebar" title="Hide sidebar"><svg><use href="#i-sidebar" /></svg></button>
+        <button class="icon-button" id="hide-sidebar" aria-label="Hide sidebar" title="Hide sidebar">
+          <svg aria-hidden="true"><use href="#sidebar" /></svg>
+        </button>
       </div>
       <nav>
-        <button class="row" data-action="add"><svg><use href="#i-plus" /></svg><span>New account</span></button>
-        <p class="label">Accounts</p>
+        <button class="row" id="new-account">
+          <svg aria-hidden="true"><use href="#plus" /></svg><span>New account</span>
+        </button>
+        <p class="caption">Accounts</p>
         <div id="filters"></div>
       </nav>
-      <div class="foot">
-        <button class="row" id="update-row" data-action="settings" hidden><svg><use href="#i-download" /></svg><span>Update available</span><i class="dot"></i></button>
-        <button class="row" id="settings-row" data-action="settings"><svg><use href="#i-settings" /></svg><span>Settings</span></button>
+      <div>
+        <button class="row" id="update-row" hidden>
+          <svg aria-hidden="true"><use href="#download" /></svg><span>Update available</span><i class="news"></i>
+        </button>
+        <button class="row" id="settings-row">
+          <svg aria-hidden="true"><use href="#settings" /></svg><span>Settings</span>
+        </button>
       </div>
     </aside>
 
     <main>
       <header class="bar" data-tauri-drag-region>
-        <button class="icon" id="show-sidebar" data-action="sidebar" aria-label="Show sidebar" title="Show sidebar"><svg><use href="#i-sidebar" /></svg></button>
-        <span class="space" data-tauri-drag-region></span>
-        <div id="view-tools">
-          <div class="segments" role="group" aria-label="Layout">
-            <button data-layout="list" aria-label="List" title="List"><svg><use href="#i-list" /></svg></button>
-            <button data-layout="grid" aria-label="Grid" title="Grid"><svg><use href="#i-grid" /></svg></button>
-          </div>
-          <button class="icon" id="options-button" data-action="options" aria-label="Grid options" title="Grid options" aria-haspopup="true"><svg><use href="#i-settings" /></svg></button>
+        <button class="icon-button show-sidebar" id="show-sidebar" aria-label="Show sidebar" title="Show sidebar">
+          <svg aria-hidden="true"><use href="#sidebar" /></svg>
+        </button>
+        <span class="bar-space" data-tauri-drag-region></span>
+        <div class="bar-tools" id="view-tools">
+          <span data-control="layout-icons"></span>
+          <button
+            class="icon-button"
+            id="options-button"
+            aria-label="Grid options"
+            title="Grid options"
+            aria-haspopup="true"
+          >
+            <svg aria-hidden="true"><use href="#settings" /></svg>
+          </button>
         </div>
-        <div id="window-buttons">
-          <button data-window="minimize" aria-label="Minimise"><svg><use href="#i-minimise" /></svg></button>
-          <button data-window="toggleMaximize" aria-label="Maximise"><svg><use href="#i-maximise" /></svg></button>
-          <button data-window="close" aria-label="Close"><svg><use href="#i-close" /></svg></button>
+        <div class="window-buttons">
+          <button data-window="minimize" aria-label="Minimise">
+            <svg aria-hidden="true"><use href="#minimise" /></svg>
+          </button>
+          <button data-window="toggleMaximize" aria-label="Maximise">
+            <svg aria-hidden="true"><use href="#maximise" /></svg>
+          </button>
+          <button class="close" data-window="close" aria-label="Close">
+            <svg aria-hidden="true"><use href="#close" /></svg>
+          </button>
         </div>
       </header>
 
-      <div id="notice" role="status" hidden><p></p><button class="icon" data-action="dismiss" aria-label="Dismiss"><svg><use href="#i-close" /></svg></button></div>
+      <div class="notice" id="notice" role="status" hidden>
+        <p></p>
+        <button class="icon-button" aria-label="Dismiss">
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
 
-      <section id="accounts-page" aria-labelledby="title">
-        <div class="inner">
-          <h1 id="title">Choose an account</h1>
-          <div id="accounts"></div>
+      <section class="page" id="accounts-page" aria-labelledby="accounts-title">
+        <div class="page-inner">
+          <h1 id="accounts-title">Choose an account</h1>
+          <div class="accounts" id="accounts"></div>
         </div>
       </section>
 
-      <section id="settings-page" aria-labelledby="settings-title" hidden>
-        <div class="inner">
-          <h1 id="settings-title">Settings</h1>
-          <h2>Updates</h2>
-          <div class="setting">
-            <div><b id="version"></b><p id="update-text" role="status">Checks GitHub for a newer version. Nothing is downloaded.</p></div>
-            <button class="button" id="update-button">Check for updates</button>
-          </div>
-          <label class="setting">
-            <div><b>Check when the launcher starts</b><p>You only hear about it when there is a newer version.</p></div>
-            <input type="checkbox" class="switch" data-view="check_at_start" />
-          </label>
-          <h2>Accounts screen</h2>
-          <div class="setting">
-            <div><b>Layout</b></div>
-            <div class="segments words" role="group" aria-label="Layout"><button data-layout="list">List</button><button data-layout="grid">Grid</button></div>
-          </div>
-          <div class="setting grid-only">
-            <div><b>Card size</b></div>
-            <div class="segments words" role="group" aria-label="Card size"><button data-size="small">Small</button><button data-size="medium">Medium</button><button data-size="large">Large</button></div>
-          </div>
-          <label class="setting grid-only">
-            <div><b>Centre the accounts</b><p>Shows them in the middle of the window, like on a TV.</p></div>
-            <input type="checkbox" class="switch" data-view="centred" />
-          </label>
-          <h2>Privacy</h2>
-          <div class="setting">
-            <div><b>Your sign-ins stay with each app</b><p>The launcher never opens, copies or sends them. Its only connection is the update check, to api.github.com.</p></div>
+      <section class="page" id="settings-page" aria-labelledby="settings-title" hidden>
+        <div class="page-inner">
+          <div class="settings">
+            <h1 id="settings-title">Settings</h1>
+            <h2>Updates</h2>
+            <div class="setting">
+              <div class="setting-about">
+                <b id="version"></b>
+                <p id="update-text" role="status">Checks GitHub for a newer version. Nothing is downloaded.</p>
+              </div>
+              <button class="button" id="update-button">Check for updates</button>
+            </div>
+            <label class="setting">
+              <div class="setting-about">
+                <b>Check at startup</b>
+                <p>You only hear about it when there is a newer version.</p>
+              </div>
+              <span data-control="check_at_start"></span>
+            </label>
+            <h2>Accounts screen</h2>
+            <div class="setting">
+              <div class="setting-about"><b>Layout</b></div>
+              <span data-control="layout"></span>
+            </div>
+            <div class="setting">
+              <div class="setting-about"><b>Card size</b></div>
+              <span data-control="size"></span>
+            </div>
+            <label class="setting">
+              <div class="setting-about">
+                <b>Centre the accounts</b>
+                <p>Shows them in the middle of the window, like on a TV.</p>
+              </div>
+              <span data-control="centred"></span>
+            </label>
+            <h2>Privacy</h2>
+            <div class="setting">
+              <div class="setting-about">
+                <b>Your sign-ins stay with each app</b>
+                <p>
+                  They are never opened, copied or sent from here. The only connection is the update check, to
+                  api.github.com.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
-    <div id="menu" class="popover" role="menu" hidden></div>
-    <div id="options" class="popover" role="group" aria-label="Grid options" hidden>
-      <p class="label">Card size</p>
-      <div class="segments words" role="group" aria-label="Card size"><button data-size="small">Small</button><button data-size="medium">Medium</button><button data-size="large">Large</button></div>
-      <label class="option"><span>Centre the accounts</span><input type="checkbox" class="switch" data-view="centred" /></label>
+    <div class="popover menu" id="account-menu" role="menu" hidden></div>
+    <div class="popover menu options" id="options" role="group" aria-label="Grid options" hidden>
+      <p class="caption">Card size</p>
+      <span data-control="size"></span>
+      <label class="option"><span>Centre the accounts</span><span data-control="centred"></span></label>
     </div>
 
-    <dialog id="dialog" aria-labelledby="dialog-title">
+    <dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
       <form method="dialog">
         <h2 id="dialog-title"></h2>
-        <p id="dialog-text"></p>
-        <div id="dialog-fields">
-          <div class="who">
-            <span id="preview" aria-hidden="true"></span>
-            <label class="field"><span>Name</span><input id="name" autocomplete="off" spellcheck="false" maxlength="40" /></label>
-          </div>
-          <div class="field" id="app-field"><span>App</span><div class="segments words" id="app-choice" role="group" aria-label="App"></div></div>
-          <label class="option" id="normal-field"><span id="normal-text"></span><input type="checkbox" class="switch" id="normal" /></label>
-          <div class="field">
-            <span>Avatar</span>
-            <div class="segments words" id="kinds" role="group" aria-label="Kind of avatar"><button type="button" data-kind="character">Characters</button><button type="button" data-kind="abstract">Abstract</button><button type="button" data-kind="initials">Initials</button></div>
-            <div id="avatars" role="radiogroup" aria-label="Avatar"></div>
-          </div>
-          <div class="field">
-            <label class="option" id="custom-row"><span>Customise background colour</span><input type="checkbox" class="switch" id="custom" /></label>
-            <span id="colour-label">Colour</span>
-            <div id="colour-choice">
-            <div class="colours" id="colours" role="radiogroup" aria-label="Colour"></div>
+        <p class="dialog-text" id="dialog-text"></p>
+        <div class="dialog-body" id="dialog-body"></div>
+        <p class="dialog-error" id="dialog-error" role="alert"></p>
+        <div class="dialog-buttons">
+          <button class="button" type="button" id="dialog-cancel">Cancel</button>
+          <button class="button" id="dialog-ok"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="account-form">
+      <div class="account-form">
+        <div class="who">
+          <span class="preview" aria-hidden="true"></span>
+          <label class="field">
+            <span class="field-name">Name</span>
+            <input class="input" name="name" autocomplete="off" spellcheck="false" />
+          </label>
+        </div>
+        <div class="field" data-part="app"><span class="field-name">App</span></div>
+        <label class="option" data-part="normal">
+          <span class="field-name"></span>
+          <input type="checkbox" class="switch" name="normal" />
+        </label>
+        <div class="field" data-part="avatar">
+          <span class="field-name">Avatar</span>
+          <div class="avatars" role="radiogroup" aria-label="Avatar"></div>
+        </div>
+        <div class="field">
+          <label class="option" data-part="custom">
+            <span class="field-name">Customise background colour</span>
+            <input type="checkbox" class="switch" name="custom" />
+          </label>
+          <span class="field-name" data-part="colour-name">Colour</span>
+          <div class="colour-choice">
+            <div class="colours" data-colours="standard" role="radiogroup" aria-label="Colour"></div>
             <div class="own-colours">
-              <button type="button" id="own" aria-controls="picker" title="Custom colour" aria-label="Custom colour"><svg><use href="#i-plus" /></svg></button>
-              <span id="recent-label">Recent</span>
-              <div class="colours" id="recent" role="radiogroup" aria-labelledby="recent-label"></div>
-              <div id="picker" hidden>
-                <div id="shade" role="slider" tabindex="0" aria-label="Shade" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-                <input type="range" id="hue" min="0" max="359" aria-label="Hue" />
-                <input id="hex" maxlength="7" autocomplete="off" spellcheck="false" aria-label="Colour code" />
+              <button type="button" class="own-colour" title="Custom colour" aria-label="Custom colour">
+                <svg aria-hidden="true"><use href="#plus" /></svg>
+              </button>
+              <span class="caption">Recent</span>
+              <div class="colours" data-colours="recent" role="radiogroup" aria-label="Recent colours"></div>
+              <div class="popover colour-picker" hidden>
+                <div class="shade" role="slider" tabindex="0" aria-label="Shade" aria-valuemin="0" aria-valuemax="100">
+                  <i></i>
+                </div>
+                <input type="range" class="hue" min="0" max="359" aria-label="Hue" />
+                <input
+                  class="input"
+                  name="code"
+                  maxlength="7"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Colour code"
+                />
               </div>
-            </div>
             </div>
           </div>
         </div>
-        <p id="dialog-error" role="alert"></p>
-        <div class="buttons"><button class="button" type="button" id="cancel">Cancel</button><button class="button primary" id="ok"></button></div>
-      </form>
-    </dialog>
-    <div id="toast" role="status"></div>
+      </div>
+    </template>
+
+    <div class="toast" id="toast" role="status"></div>
   </body>
 </html>

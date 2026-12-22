@@ -1,0 +1,95 @@
+/* What an account is called and how it looks. */
+.account-form {
+  display: grid;
+  gap: var(--space-3);
+}
+.account-form .who {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+.account-form .who .art {
+  --art: 72px;
+  border-radius: var(--radius-lg);
+}
+
+/* One of the tiles or of the colours is chosen */
+.avatars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  max-height: 152px;
+  padding: var(--space-1);
+  overflow: auto;
+}
+.avatars button,
+.avatars .art {
+  border-radius: var(--radius-md);
+}
+.avatars .art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-1);
+}
+.colours button {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--own);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:is(.avatars, .colours) [aria-checked='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+:is(.avatars, .colours) button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.colour-choice {
+  display: grid;
+  gap: var(--space-1);
+}
+.own-colours {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: var(--space-1);
+}
+.own-colour {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--button);
+}
+.own-colour svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+.own-colour:is(:hover, [aria-expanded='true']) {
+  background: var(--button-hover);
+}
+.own-colour[aria-expanded='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.own-colours .caption {
+  padding: 0;
+}
+/* The dialog's buttons stay over its last lines */
+.colour-choice,
+.own-colour {
+  scroll-margin-bottom: calc(var(--space-5) + var(--size-control) + var(--space-6) + var(--space-2));
+}

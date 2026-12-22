@@ -1,5 +1,5 @@
 [package]
-name = "account-launcher"
+name = "ai-account-manager"
 version = "0.1.0"
 description = "Opens Claude and Codex with the account you choose, several at the same time"
 edition = "2021"
@@ -9,11 +9,11 @@ publish = false
 repository = ""
 
 [lib]
-name = "account_launcher"
+name = "ai_account_manager"
 path = "src/lib.rs"
 
 [[bin]]
-name = "account-launcher"
+name = "ai-account-manager"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -30,7 +30,7 @@ ureq = { version = "3", default-features = false, features = ["rustls"] }
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_Foundation"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

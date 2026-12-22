@@ -1,5 +1,26 @@
 {
+  "name": "ai-account-manager",
   "private": true,
-  "scripts": { "dev": "tauri dev", "build": "tauri build" },
-  "devDependencies": { "@tauri-apps/cli": "2.13.1" }
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "design": "node design/build.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write . && cargo fmt --manifest-path src-tauri/Cargo.toml",
+    "format:check": "prettier --check . && cargo fmt --manifest-path src-tauri/Cargo.toml --check",
+    "test": "node --test tests/unit/*.test.js",
+    "test:ui": "playwright test",
+    "test:rust": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:window": "node tests/window/run.mjs",
+    "check": "npm run lint && npm run format:check && npm test && npm run test:ui && npm run test:rust"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.0",
+    "@tauri-apps/cli": "2.13.1",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "prettier": "3.9.10"
+  }
 }

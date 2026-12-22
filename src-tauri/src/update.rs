@@ -1,7 +1,8 @@
-//! The launcher's only connection: one request to GitHub for the number of the latest release.
+//! The program's only connection: one request to GitHub for the number of the latest release.
 //! It sends nothing about the user or the accounts, and downloads nothing: a newer version is
 //! only announced, with its page to open in the browser.
 
+use crate::system;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
@@ -21,7 +22,7 @@ struct Release {
 }
 
 pub fn check() -> Result<Answer, String> {
-    latest(repository(REPOSITORY).ok_or("Updates aren't set up yet: the launcher hasn't been published.")?)
+    latest(published()?)
 }
 
 fn latest(name: &str) -> Result<Answer, String> {
@@ -29,7 +30,7 @@ fn latest(name: &str) -> Result<Answer, String> {
         .https_only(true)
         .max_redirects(0)
         .timeout_global(Some(Duration::from_secs(10)))
-        .user_agent("account-launcher")
+        .user_agent(env!("CARGO_PKG_NAME"))
         .build()
         .into();
     let answer = agent.get(format!("https://api.github.com/repos/{name}/releases/latest")).call();
@@ -68,20 +69,15 @@ fn repository(address: &str) -> Option<&str> {
     (plain(owner) && plain(repo)).then_some(name)
 }
 
+fn published() -> Result<&'static str, String> {
+    repository(REPOSITORY).ok_or_else(|| "Updates aren't set up yet: this program hasn't been published.".into())
+}
+
 /// Opens the page of the latest release in the browser. The address is fixed: nothing in it
 /// comes from the answer or from the window.
 pub fn show() -> Result<(), String> {
-    repository(REPOSITORY).ok_or("The launcher hasn't been published yet.")?;
-    let page = format!("{REPOSITORY}/releases/latest");
-    let (program, first): (&str, &[&str]) = if cfg!(windows) {
-        ("rundll32.exe", &["url.dll,FileProtocolHandler"])
-    } else if cfg!(target_os = "macos") {
-        ("/usr/bin/open", &[])
-    } else {
-        ("xdg-open", &[])
-    };
-    let started = std::process::Command::new(program).args(first).arg(&page).spawn();
-    started.map(|_| ()).map_err(|_| format!("The browser couldn't be opened. The page is {page}"))
+    let page = format!("https://github.com/{}/releases/latest", published()?);
+    system::open_page(&page).then_some(()).ok_or_else(|| format!("The browser couldn't be opened. The page is {page}"))
 }
 
 #[cfg(test)]
@@ -103,7 +99,7 @@ mod tests {
         }
     }
 
-    /// Asks the real GitHub, so it only runs when asked for: `cargo test -- --ignored`.
+    /// Asks the real GitHub, so it only runs when asked for: `cargo test -- --ignored github`.
     #[test]
     #[ignore]
     fn github_answers() {

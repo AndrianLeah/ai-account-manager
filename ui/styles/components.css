@@ -1,0 +1,267 @@
+/* The pieces every screen is made of. A screen places them; it never restyles them. */
+
+/* Button: .primary for what the dialog is about, .danger for what takes something away */
+.button {
+  height: var(--size-control);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--button);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.button:hover {
+  background: var(--button-hover);
+}
+.button:disabled {
+  opacity: 0.5;
+}
+.button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.button.primary:hover {
+  background: var(--primary-hover);
+}
+.button.danger {
+  background: var(--danger-fill);
+  color: var(--on-danger);
+}
+.button.danger:hover {
+  background: var(--danger-fill-hover);
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-sm);
+}
+.icon-button:hover {
+  background: var(--hover);
+}
+
+/* Row: in the sidebar and in menus */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--size-control);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.row:hover {
+  background: var(--hover);
+}
+.row[aria-current='true'] {
+  background: var(--selected);
+}
+.row span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row small {
+  color: var(--quiet);
+  font-size: var(--font-xs);
+}
+
+.caption {
+  padding: var(--space-1-5) var(--space-2);
+  color: var(--quiet);
+  font-size: var(--font-xs);
+}
+
+/* Segments: one of a few choices is on */
+.segments {
+  display: inline-flex;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5);
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+.segments button {
+  display: grid;
+  place-items: center;
+  min-width: var(--size-control);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-xs);
+  color: var(--quiet);
+  font-size: var(--font-sm);
+}
+.segments.icons button {
+  padding: 0 var(--space-1-5);
+}
+.segments button:hover {
+  color: var(--text);
+}
+.segments [aria-pressed='true'] {
+  background: var(--thumb);
+  color: var(--text);
+  box-shadow: var(--shadow-raised);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--button);
+  appearance: none;
+  transition: background var(--quick);
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: 16px;
+  border-radius: var(--radius-full);
+  background: var(--on-accent);
+  box-shadow: var(--shadow-raised);
+  transition: translate var(--quick);
+}
+.switch:checked {
+  background: var(--accent);
+}
+.switch:checked::after {
+  translate: 14px 0;
+}
+
+/* Option: a label with its switch */
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1-5);
+  justify-items: start;
+  min-width: 0;
+}
+.field-name {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+}
+.input {
+  width: 100%;
+  height: var(--size-control-lg);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--hover);
+  user-select: text;
+  cursor: text;
+}
+.input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Popover: what floats over the window */
+.popover {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--popover);
+  box-shadow: var(--shadow-floating);
+}
+.menu {
+  position: fixed;
+  z-index: var(--layer-popover);
+  min-width: 176px;
+  padding: var(--space-1);
+}
+
+.dialog {
+  width: 480px;
+  max-width: calc(100vw - var(--space-8));
+  max-height: calc(100vh - var(--space-8));
+  margin: auto;
+  padding: var(--space-6) var(--space-6) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  color: var(--text);
+  box-shadow: var(--shadow-floating);
+  overflow: auto;
+}
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+.dialog h2 {
+  font-size: var(--font-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+.dialog-text {
+  margin-top: var(--space-1-5);
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.dialog-body {
+  margin-top: var(--space-4);
+}
+.dialog-error {
+  margin-top: var(--space-3);
+  color: var(--danger);
+  font-size: var(--font-sm);
+}
+:is(.dialog-text, .dialog-body, .dialog-error):empty {
+  display: none;
+}
+.dialog-buttons {
+  position: sticky;
+  z-index: var(--layer-raised);
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-5) 0 var(--space-6);
+  background: var(--popover);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 var(--space-6);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--hover);
+}
+.notice p {
+  flex: 1;
+}
+
+.toast {
+  position: fixed;
+  z-index: var(--layer-toast);
+  bottom: var(--space-6);
+  left: 50%;
+  max-width: 80vw;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--on-primary);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 12px;
+  transition:
+    opacity var(--smooth),
+    translate var(--smooth);
+}
+.toast.shown {
+  opacity: 1;
+  translate: -50% 0;
+}

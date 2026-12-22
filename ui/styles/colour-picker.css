@@ -1,0 +1,49 @@
+/* The one place where colours are written by hand: they are what is being picked from. */
+.colour-picker {
+  position: absolute;
+  z-index: var(--layer-raised);
+  bottom: calc(100% + var(--space-2));
+  left: calc(-1 * var(--space-1));
+  display: grid;
+  grid-template-columns: 1fr 92px;
+  gap: var(--space-3);
+  align-items: center;
+  width: 284px;
+  padding: var(--space-3);
+}
+.shade {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 150px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue));
+  touch-action: none;
+}
+.hue {
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  appearance: none;
+}
+.shade i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  translate: -50% -50%;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px #0006;
+  pointer-events: none;
+}
+.hue::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: var(--radius-full);
+  background: transparent;
+  box-shadow: 0 0 0 1px #0006;
+  appearance: none;
+}

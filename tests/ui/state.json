@@ -1,0 +1,405 @@
+{
+  "accounts": [
+    {
+      "app": "claude",
+      "avatar": "fox",
+      "colour": null,
+      "id": "id-1",
+      "name": "Work",
+      "normal": false,
+      "status": "closed"
+    },
+    {
+      "app": "codex",
+      "avatar": "initials",
+      "colour": "#12ab9f",
+      "id": "id-2",
+      "name": "Side projects",
+      "normal": false,
+      "status": "closed"
+    },
+    {
+      "app": "claude",
+      "avatar": "wolf",
+      "colour": null,
+      "id": "id-3",
+      "name": "Claude",
+      "normal": true,
+      "status": "closed"
+    },
+    {
+      "app": "codex",
+      "avatar": "cat",
+      "colour": null,
+      "id": "id-4",
+      "name": "Codex",
+      "normal": true,
+      "status": "closed"
+    }
+  ],
+  "apps": [
+    {
+      "id": "claude",
+      "installed": true,
+      "name": "Claude",
+      "normal_listed": true
+    },
+    {
+      "id": "codex",
+      "installed": true,
+      "name": "Codex",
+      "normal_listed": true
+    }
+  ],
+  "avatars": [
+    {
+      "colour": "#e08d6f",
+      "id": "wolf",
+      "kind": "character"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "cat",
+      "kind": "character"
+    },
+    {
+      "colour": "#93ab74",
+      "id": "robot",
+      "kind": "character"
+    },
+    {
+      "colour": "#6fb5ae",
+      "id": "fox",
+      "kind": "character"
+    },
+    {
+      "colour": "#c792b2",
+      "id": "ghost",
+      "kind": "character"
+    },
+    {
+      "colour": "#ddb26a",
+      "id": "sun",
+      "kind": "character"
+    },
+    {
+      "colour": "#a59ddb",
+      "id": "bunny",
+      "kind": "character"
+    },
+    {
+      "colour": "#db8279",
+      "id": "cool",
+      "kind": "character"
+    },
+    {
+      "colour": "#93ab74",
+      "id": "panda",
+      "kind": "character"
+    },
+    {
+      "colour": "#db8279",
+      "id": "whale",
+      "kind": "character"
+    },
+    {
+      "colour": "#a59ddb",
+      "id": "bee",
+      "kind": "character"
+    },
+    {
+      "colour": "#c792b2",
+      "id": "frog",
+      "kind": "character"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "moon",
+      "kind": "character"
+    },
+    {
+      "colour": "#6fb5ae",
+      "id": "lion",
+      "kind": "character"
+    },
+    {
+      "colour": "#ddb26a",
+      "id": "mushroom",
+      "kind": "character"
+    },
+    {
+      "colour": "#e08d6f",
+      "id": "alien",
+      "kind": "character"
+    },
+    {
+      "colour": "#a59ddb",
+      "id": "penguin",
+      "kind": "character"
+    },
+    {
+      "colour": "#c792b2",
+      "id": "avocado",
+      "kind": "character"
+    },
+    {
+      "colour": "#ddb26a",
+      "id": "monster",
+      "kind": "character"
+    },
+    {
+      "colour": "#db8279",
+      "id": "koala",
+      "kind": "character"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "wizard",
+      "kind": "character"
+    },
+    {
+      "colour": "#6fb5ae",
+      "id": "cactus",
+      "kind": "character"
+    },
+    {
+      "colour": "#93ab74",
+      "id": "dog",
+      "kind": "character"
+    },
+    {
+      "colour": "#e08d6f",
+      "id": "octopus",
+      "kind": "character"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "deer",
+      "kind": "character"
+    },
+    {
+      "colour": "#ddb26a",
+      "id": "pig",
+      "kind": "character"
+    },
+    {
+      "colour": "#a59ddb",
+      "id": "knight",
+      "kind": "character"
+    },
+    {
+      "colour": "#db8279",
+      "id": "ninja",
+      "kind": "character"
+    },
+    {
+      "colour": "#6fb5ae",
+      "id": "axolotl",
+      "kind": "character"
+    },
+    {
+      "colour": "#c792b2",
+      "id": "chick",
+      "kind": "character"
+    },
+    {
+      "colour": "#93ab74",
+      "id": "flame",
+      "kind": "character"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "astronaut",
+      "kind": "character"
+    },
+    {
+      "colour": "#e08d6f",
+      "id": "raven",
+      "kind": "character"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "mouse",
+      "kind": "character"
+    },
+    {
+      "colour": "#93ab74",
+      "id": "pirate",
+      "kind": "character"
+    },
+    {
+      "colour": "#c792b2",
+      "id": "dino",
+      "kind": "character"
+    },
+    {
+      "colour": "#db8279",
+      "id": "bear",
+      "kind": "character"
+    },
+    {
+      "colour": "#a59ddb",
+      "id": "owl",
+      "kind": "character"
+    },
+    {
+      "colour": "#6fb5ae",
+      "id": "viking",
+      "kind": "character"
+    },
+    {
+      "colour": "#ddb26a",
+      "id": "detective",
+      "kind": "character"
+    },
+    {
+      "colour": "#6fb5ae",
+      "id": "arches",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#a59ddb",
+      "id": "orbit",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#db8279",
+      "id": "petals",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "hills",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#ddb26a",
+      "id": "tiles",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#c792b2",
+      "id": "steps",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#e08d6f",
+      "id": "eclipse",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#93ab74",
+      "id": "pinwheel",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#a59ddb",
+      "id": "sunset",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#6fb5ae",
+      "id": "ripple",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#7fadd9",
+      "id": "prism",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#db8279",
+      "id": "dots",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#93ab74",
+      "id": "hourglass",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#ddb26a",
+      "id": "knot",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#e08d6f",
+      "id": "cube",
+      "kind": "abstract"
+    },
+    {
+      "colour": "#c792b2",
+      "id": "bloom",
+      "kind": "abstract"
+    }
+  ],
+  "colours": [
+    {
+      "name": "Terracotta",
+      "value": "#e08d6f"
+    },
+    {
+      "name": "Sky",
+      "value": "#7fadd9"
+    },
+    {
+      "name": "Sage",
+      "value": "#93ab74"
+    },
+    {
+      "name": "Mauve",
+      "value": "#c792b2"
+    },
+    {
+      "name": "Sand",
+      "value": "#ddb26a"
+    },
+    {
+      "name": "Teal",
+      "value": "#6fb5ae"
+    },
+    {
+      "name": "Lilac",
+      "value": "#a59ddb"
+    },
+    {
+      "name": "Coral",
+      "value": "#db8279"
+    },
+    {
+      "name": "Yellow",
+      "value": "#efc94f"
+    },
+    {
+      "name": "Forest",
+      "value": "#3f7a54"
+    },
+    {
+      "name": "Cobalt",
+      "value": "#4468b8"
+    },
+    {
+      "name": "Graphite",
+      "value": "#555a68"
+    }
+  ],
+  "free_look": {
+    "avatar": "robot",
+    "colour": null
+  },
+  "max_name": 40,
+  "max_recent": 8,
+  "notice": null,
+  "recent": [
+    "#12ab9f"
+  ],
+  "system": "windows",
+  "version": "1.2.3",
+  "view": {
+    "centred": true,
+    "check_at_start": true,
+    "layout": "grid",
+    "sidebar": true,
+    "size": "medium"
+  }
+}

@@ -1,0 +1,66 @@
+# Working on AI Account Manager
+
+It opens Claude Desktop and Codex with the account the user chooses. Every account has a folder of its own, where the app itself keeps the sign-in.
+
+## What must stay true
+
+- Sign-ins are never read, copied or saved. The list holds names, folders and looks.
+- The only connection is the update check in `src-tauri/src/update.rs`. It asks one fixed address and downloads nothing.
+- The window reaches nothing by itself. A new command goes in `commands.rs`, `build.rs` and `capabilities/default.json`; a test compares the three.
+- A folder is deleted only through `may_discard` and only to the bin. A path from the list is never trusted.
+- An app is started only through `app/launch.rs`, which leaves out what Claude or Codex told this program.
+- Never try things on real accounts: use `AI_ACCOUNT_MANAGER_FOLDER`, or the tests.
+
+## Where things are
+
+| Folder                    | What it holds                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| `src-tauri/src/accounts/` | the list of accounts: `file.rs` reads, saves and repairs it, `look.rs` the looks |
+| `src-tauri/src/app/`      | Claude and Codex: where they keep an account, and how to start them with it      |
+| `src-tauri/src/system/`   | what Windows, macOS and Linux do differently, behind the same names              |
+| `src-tauri/src/`          | `commands.rs` what the window can ask, `window.rs` the window, `update.rs`       |
+| `ui/js/`                  | the window, one thing per file. Only `backend.js` talks to Rust                  |
+| `ui/styles/`              | `tokens.css` is made; `components.css` is shared; the rest is one file per part  |
+| `design/`                 | the design system, its mockup, and the drawings of the avatars                   |
+
+Logic that needs no screen (`colour.js`, `look.js`, `navigation.js`) stays free of it, so that it can be tested alone.
+
+## Design system
+
+`design/tokens.js` holds every colour, distance, radius, type size, shadow and duration. After a change, `npm run design` makes from it:
+
+- `design/tokens.json`, in the standard format for design tokens ([DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/)), which FigCraft imports into the mockup `design/ai-account-manager.figcraft`;
+- `ui/styles/tokens.css`;
+- `ui/colours.json`, which Rust reads too.
+
+The rules, which `tests/unit/design.test.js` checks:
+
+- Styles use tokens, never a value of their own. Only the size of one single thing, such as a card, may be written where it is used.
+- A look that is needed twice is a component in `components.css`. A screen places components and never restyles them.
+- A control that is in more than one place is made once, in `ui/js/controls.js`.
+- Change the mockup and the window together, and compare them at the same size. After a change to the tokens, import `design/tokens.json` into the mockup too (`variable.import`).
+
+`node design/avatars/build.mjs` draws the avatars again with VectorCraft. The results are in the repository, so building the program doesn't need it.
+
+The drawings themselves (`.figcraft`, `.vectorcraft`) are in Git LFS: run `git lfs install` once to get them.
+
+## Tests
+
+`npm run check` runs all of these but the last. Everything has to pass before a commit.
+
+| Command               | What it checks                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run lint`        | ESLint: also that text never becomes markup, and that only `backend.js` leaves the page      |
+| `npm run format`      | puts the format right (Prettier, rustfmt)                                                    |
+| `npm test`            | the logic without a screen, and the design system's rules                                    |
+| `npm run test:ui`     | the window in a browser, with a stand-in for Rust that answers from `tests/ui/state.json`    |
+| `npm run test:rust`   | Clippy and the Rust tests, one of which keeps `state.json` the same as what Rust really says |
+| `npm run test:window` | the program that was built, on Windows, with stand-ins for Claude and Codex                  |
+
+When Rust tells the window something new, `UPDATE_FIXTURE=1 cargo test` updates `state.json`.
+
+A bug is fixed together with the test that would have caught it.
+
+## Words
+
+British English, short and plain, in the window as in the code. Comments say why, not what.

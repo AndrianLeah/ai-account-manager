@@ -1,0 +1,115 @@
+/* Made from design/tokens.js by `npm run design`. */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-0-5: 2px;
+  --space-1-5: 6px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  --font-xs: 12px;
+  --font-sm: 13px;
+  --font-md: 14px;
+  --font-lg: 16px;
+  --font-xl: 18px;
+  --font-2xl: 28px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --size-control-sm: 28px;
+  --size-control: 32px;
+  --size-control-lg: 36px;
+  --size-icon-sm: 16px;
+  --size-icon: 18px;
+  --size-bar: 48px;
+  --size-sidebar: 252px;
+  --font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Ubuntu', sans-serif;
+  --leading-tight: 1.25;
+  --leading: 1.45;
+  --quick: 120ms;
+  --smooth: 160ms;
+  --layer-raised: 1;
+  --layer-popover: 5;
+  --layer-toast: 6;
+  --page: #ffffff;
+  --surface: #fafafa;
+  --surface-hover: #f2f2f2;
+  --popover: #ffffff;
+  --text: #000000e6;
+  --quiet: #00000099;
+  --line: #00000014;
+  --hover: #0000000d;
+  --selected: #0000001a;
+  --track: #0000000d;
+  --thumb: #ffffff;
+  --button: #0000000d;
+  --button-hover: #00000013;
+  --primary: #191919;
+  --primary-hover: #3c3c3c;
+  --on-primary: #ffffff;
+  --good: #006c10;
+  --danger: #a42528;
+  --danger-fill: #c83839;
+  --danger-fill-hover: #a42528;
+  --on-danger: #ffffff;
+  --accent: #257de0;
+  --on-accent: #ffffff;
+  --backdrop: #0000007a;
+  --shadow-raised: 0 1px 2px #0000001a;
+  --shadow-floating: 0 8px 24px #0000001f, 0 2px 6px #00000014;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #191919;
+    --surface: #1f1f1f;
+    --surface-hover: #2a2a2a;
+    --popover: #303030;
+    --text: #ffffffed;
+    --quiet: #ffffff91;
+    --line: #ffffff14;
+    --hover: #ffffff13;
+    --selected: #ffffff26;
+    --track: #ffffff0d;
+    --thumb: #ffffff26;
+    --button: #ffffff26;
+    --button-hover: #ffffff37;
+    --primary: #efefef;
+    --primary-hover: #d7d7d7;
+    --on-primary: #0b0b0b;
+    --good: #53c556;
+    --danger: #f49090;
+    --danger-fill: #dc3c3d;
+    --danger-fill-hover: #c83839;
+    --on-danger: #ffffff;
+    --accent: #257de0;
+    --on-accent: #ffffff;
+    --backdrop: #0000007a;
+    --shadow-raised: 0 1px 2px #0000001a;
+    --shadow-floating: 0 8px 24px #00000052, 0 2px 6px #00000033;
+  }
+}
+
+.on-light {
+  --ink: #1d1715;
+  --on-ink: #ffffff;
+  --on-ink-good: #7ddb80;
+  --faded: #a8a19a;
+}
+
+.on-dark {
+  --ink: #ffffff;
+  --on-ink: #1d1715;
+  --on-ink-good: #1f7a33;
+  --faded: #6f6a66;
+}

@@ -1,0 +1,30 @@
+use super::home;
+pub use super::unix::{is_locked, not_found};
+use crate::app::App;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+pub fn places(app: App) -> Vec<PathBuf> {
+    let names: &[&str] = match app {
+        App::Claude => &["Claude.app"],
+        App::Codex => &["Codex.app", "ChatGPT.app"],
+    };
+    let folders = [Some(PathBuf::from("/")), home()].into_iter().flatten().map(|f| f.join("Applications"));
+    folders.flat_map(|f| names.iter().map(move |n| f.join(n))).collect()
+}
+
+pub fn main_folder(app: App) -> Option<PathBuf> {
+    Some(home()?.join("Library/Application Support").join(app.name()))
+}
+
+pub fn discard(folder: &Path) -> Result<(), String> {
+    let name = folder.file_name().ok_or("This folder has no name.")?.to_string_lossy().into_owned();
+    let bin = home().ok_or("Your home folder wasn't found.")?.join(".Trash");
+    let free = std::iter::once(name.clone()).chain((2..).map(|n| format!("{name} {n}"))).map(|n| bin.join(n)).find(|p| !p.exists());
+    std::fs::rename(folder, free.ok_or("The Bin can't be used.")?)
+        .map_err(|e| format!("The account's folder couldn't be moved to the Bin, so nothing was removed: {e}"))
+}
+
+pub fn open_page(address: &str) -> bool {
+    super::start(Command::new("/usr/bin/open").arg(address)).is_ok()
+}

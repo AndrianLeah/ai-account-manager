@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Every test runs on every system: what the launcher does to files and apps differs on each.
+  # Every test runs on every system: files, apps and the window's engine differ on each.
   test:
     strategy:
       fail-fast: false
@@ -22,19 +22,26 @@ jobs:
     runs-on: ${{ matrix.os }}
     defaults:
       run:
-        working-directory: src-tauri
+        shell: bash
     steps:
       # Actions are pinned to a commit, so what runs can't change under a tag.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal --component clippy,rustfmt --no-self-update && rustup default stable
-        shell: bash
       - name: Install what the window needs to build (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
+      - run: npm ci --ignore-scripts
+      - name: Install the engine that the window has on this system
+        if: runner.os != 'Windows'
+        run: npx playwright install --with-deps webkit
+      - run: npm run check
+      - name: Try the real window
+        if: runner.os == 'Windows'
+        run: |
+          cargo test --manifest-path src-tauri/Cargo.toml -- --ignored on_windows
+          npx tauri build --no-bundle
+          npm run test:window

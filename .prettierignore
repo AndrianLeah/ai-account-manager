@@ -1,0 +1,13 @@
+target
+src-tauri/gen
+package-lock.json
+# Made by a script or another program
+design/tokens.json
+design/avatars/avatars.js
+design/icon
+src-tauri/icons
+ui/styles/tokens.css
+ui/avatars*
+ui/colours.json
+tests/ui/state.json
+test-results
