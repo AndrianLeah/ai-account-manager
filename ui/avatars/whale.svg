@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>whale</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="whale">
+      <path d="M50 40 L50 27 C49.333 19.667 45.333 16.333 38 17 M50 27 C50.667 19.667 54.667 16.333 62 17" fill="none" stroke="#fcf4e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6 104 L6 76 C6 56.118 25.699 40 50 40 C74.301 40 94 56.118 94 76 L94 104 Z" fill="#46698f"/>
+      <path d="M6 90 C35.333 82 64.667 82 94 90 L94 104 L6 104 Z" fill="#fcf4e8"/>
+      <path d="M19.4 68 C19.4 69.286 20.086 70.475 21.2 71.118 C22.314 71.761 23.686 71.761 24.8 71.118 C25.914 70.475 26.6 69.286 26.6 68 C26.6 66.714 25.914 65.525 24.8 64.882 C23.686 64.239 22.314 64.239 21.2 64.882 C20.086 65.525 19.4 66.714 19.4 68 Z" fill="#2b2320"/>
+      <path d="M73.4 68 C73.4 69.286 74.086 70.475 75.2 71.118 C76.314 71.761 77.686 71.761 78.8 71.118 C79.914 70.475 80.6 69.286 80.6 68 C80.6 66.714 79.914 65.525 78.8 64.882 C77.686 64.239 76.314 64.239 75.2 64.882 C74.086 65.525 73.4 66.714 73.4 68 Z" fill="#2b2320"/>
+      <path d="M43 74 C47.667 76 52.333 76 57 74" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M34 93 L34 101 M50 91 L50 101 M66 93 L66 101" fill="none" stroke="#dccfbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

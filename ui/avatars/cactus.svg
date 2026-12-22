@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>cactus</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="cactus">
+      <path d="M30 78 L22 78 C17.333 78 15 75.333 15 70 L15 58" fill="none" stroke="#4f7c55" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M70 70 L78 70 C82.667 70 85 67.333 85 62 L85 50" fill="none" stroke="#4f7c55" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M26 104 L26 46 C26 32.745 36.745 22 50 22 C63.255 22 74 32.745 74 46 L74 104 Z" fill="#5f9166"/>
+      <circle cx="40" cy="56" r="3.5" fill="#2b2320"/>
+      <circle cx="60" cy="56" r="3.5" fill="#2b2320"/>
+      <line x1="45" y1="66" x2="55" y2="66" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 82 L38 87 M50 88 L50 93 M62 82 L62 87 M40 40 L40 44 M60 40 L60 44 M50 32 L50 36" fill="none" stroke="#fcf4e8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="14" cy="50" r="4" fill="#e58f8a"/>
+      <circle cx="86" cy="42" r="4" fill="#e58f8a"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>deer</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="deer">
+      <path d="M39 40 C30.333 33.333 25.333 22.667 24 8 M27 26 C21 24.667 16.333 20.667 13 14 M32 33 C25.333 34.333 18.667 33.333 12 30 M61 40 C69.667 33.333 74.667 22.667 76 8 M73 26 C79 24.667 83.667 20.667 87 14 M68 33 C74.667 34.333 81.333 33.333 88 30" fill="none" stroke="#fcf4e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="36,86 64,86 70,104 30,104" fill="#7f5236"/>
+      <path d="M32 50 C22.667 43.333 14.333 42.333 7 47 C11.667 55.667 20 59.333 32 58 Z M68 50 C77.333 43.333 85.667 42.333 93 47 C88.333 55.667 80 59.333 68 58 Z" fill="#8f5f40"/>
+      <path d="M29 52 C29 40 36 34 50 34 C64 34 71 40 71 52 L65 82 C63 92 58 97 50 97 C42 97 37 92 35 82 Z" fill="#a87250"/>
+      <ellipse cx="50" cy="86" rx="11.5" ry="10.5" fill="#fcf4e8"/>
+      <ellipse cx="50" cy="80" rx="6" ry="4.4" fill="#2b2320"/>
+      <path d="M50 85 L50 88 C49.333 90.4 47.667 91.267 45 90.6 M50 88 C50.667 90.4 52.333 91.267 55 90.6" fill="none" stroke="#2b2320" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32.6 60 C32.6 61.215 33.248 62.337 34.3 62.944 C35.352 63.552 36.648 63.552 37.7 62.944 C38.752 62.337 39.4 61.215 39.4 60 C39.4 58.785 38.752 57.663 37.7 57.056 C36.648 56.448 35.352 56.448 34.3 57.056 C33.248 57.663 32.6 58.785 32.6 60 Z" fill="#2b2320"/>
+      <circle cx="64" cy="60" r="3.4" fill="#2b2320"/>
+    </g>
+  </g>
+</svg>

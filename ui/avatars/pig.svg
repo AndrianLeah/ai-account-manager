@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>pig</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="pig">
+      <path d="M23 45 L19 26 C27 26 33.667 28.667 39 34 Z M77 45 L81 26 C73 26 66.333 28.667 61 34 Z" fill="#c98474" stroke="#c98474" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M14 104 L14 66 C14 46.118 30.118 30 50 30 C69.882 30 86 46.118 86 66 L86 104 Z" fill="#e2a596"/>
+      <ellipse cx="50" cy="74" rx="14" ry="10" fill="#c98474"/>
+      <path d="M42.8 74 C42.8 75.215 43.219 76.337 43.9 76.944 C44.581 77.552 45.419 77.552 46.1 76.944 C46.781 76.337 47.2 75.215 47.2 74 C47.2 72.785 46.781 71.663 46.1 71.056 C45.419 70.448 44.581 70.448 43.9 71.056 C43.219 71.663 42.8 72.785 42.8 74 Z" fill="#2b2320"/>
+      <path d="M52.8 74 C52.8 75.215 53.219 76.337 53.9 76.944 C54.581 77.552 55.419 77.552 56.1 76.944 C56.781 76.337 57.2 75.215 57.2 74 C57.2 72.785 56.781 71.663 56.1 71.056 C55.419 70.448 54.581 70.448 53.9 71.056 C53.219 71.663 52.8 72.785 52.8 74 Z" fill="#2b2320"/>
+      <circle cx="32" cy="58" r="3.5" fill="#2b2320"/>
+      <circle cx="68" cy="58" r="3.5" fill="#2b2320"/>
+      <path d="M45 90 C48.333 91.6 51.667 91.6 55 90" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>robot</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="robot">
+      <line x1="50" y1="36" x2="50" y2="22" fill="none" stroke="#fcf4e8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="50" cy="19" r="5" fill="#cf5a4a"/>
+      <path d="M11 57 C11 54.239 13.239 52 16 52 C18.761 52 21 54.239 21 57 L21 67 C21 69.761 18.761 72 16 72 C13.239 72 11 69.761 11 67 Z M79 57 C79 54.239 81.239 52 84 52 C86.761 52 89 54.239 89 57 L89 67 C89 69.761 86.761 72 84 72 C81.239 72 79 69.761 79 67 Z" fill="#6b7754"/>
+      <path d="M18 51 C18 41.611 25.611 34 35 34 L65 34 C74.389 34 82 41.611 82 51 L82 71 C82 80.389 74.389 88 65 88 L35 88 C25.611 88 18 80.389 18 71 Z" fill="#fcf4e8"/>
+      <path d="M26 56 C26 50.477 30.477 46 36 46 L64 46 C69.523 46 74 50.477 74 56 L74 64 C74 69.523 69.523 74 64 74 L36 74 C30.477 74 26 69.523 26 64 Z" fill="#2b2320"/>
+      <path d="M37 60 L44 60 M56 60 L63 60" fill="none" stroke="#a9c488" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="42" y1="81" x2="58" y2="81" fill="none" stroke="#c9bda9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30 104 C30 96.667 33.333 93 40 93 L60 93 C66.667 93 70 96.667 70 104 Z" fill="#fcf4e8"/>
+    </g>
+  </g>
+</svg>

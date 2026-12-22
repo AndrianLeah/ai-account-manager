@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>wolf</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="wolf">
+      <path d="M12 104 L16 80 L10 71 L17 62 L15 20 C15 16.667 16.667 16 20 18 L38 36 L62 36 L80 18 C83.333 16 85 16.667 85 20 L83 62 L90 71 L84 80 L88 104 Z" fill="#5f6a7d" stroke="#5f6a7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 28 L24 44 L35 36 Z M78 28 L76 44 L65 36 Z" fill="#3c4454"/>
+      <path d="M15 74 C29 71.333 38.333 65.333 43 56 L50 64 L57 56 C61.667 65.333 71 71.333 85 74 L88 104 L12 104 Z" fill="#dfe3e8"/>
+      <path d="M30.6 59 C30.6 60.215 31.248 61.337 32.3 61.944 C33.352 62.552 34.648 62.552 35.7 61.944 C36.752 61.337 37.4 60.215 37.4 59 C37.4 57.785 36.752 56.663 35.7 56.056 C34.648 55.448 33.352 55.448 32.3 56.056 C31.248 56.663 30.6 57.785 30.6 59 Z" fill="#2b2320"/>
+      <circle cx="66" cy="59" r="3.4" fill="#2b2320"/>
+      <path d="M30.5 51 L39.5 55.5 M69.5 51 L60.5 55.5" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="80" rx="6" ry="4.4" fill="#2b2320"/>
+      <path d="M50 85 L50 88 C49.333 90.4 47 91.267 43 90.6 M50 88 C50.667 90.4 53 91.267 57 90.6" fill="none" stroke="#2b2320" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>raven</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="raven">
+      <path d="M17 104 L17 53 C17 34.775 31.775 20 50 20 C68.225 20 83 34.775 83 53 L83 104 Z" fill="#31343f"/>
+      <path d="M58 48 C74 46.667 86.333 51.333 95 62 C83.667 60.667 72 62 60 66 Z" fill="#6b7180" stroke="#6b7180" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M62 58 C72.667 56 82.333 57 91 61" fill="none" stroke="#31343f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="46" cy="46" r="7.6" fill="#e3d9c4"/>
+      <circle cx="47.5" cy="46" r="4" fill="#2b2320"/>
+      <rect x="37" y="36" width="19" height="6.5" fill="#31343f"/>
+      <line x1="38" y1="42.5" x2="55" y2="42.5" fill="none" stroke="#1c1e25" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M34 80 C36.667 83 39.333 83 42 80 C44.667 83 47.333 83 50 80 C52.667 83 55.333 83 58 80 M30 91 C32.667 94 35.333 94 38 91 C40.667 94 43.333 94 46 91 C48.667 94 51.333 94 54 91 C56.667 94 59.333 94 62 91" fill="none" stroke="#555b6b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

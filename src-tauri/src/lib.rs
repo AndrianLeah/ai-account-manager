@@ -6,7 +6,7 @@ mod update;
 use apps::App;
 use serde::Serialize;
 use std::sync::Mutex;
-use store::{Status, Store, View};
+use store::{Avatar, Look, Status, Store, View};
 use tauri::{Manager, State, Url, WebviewUrl, WebviewWindowBuilder};
 
 type Accounts<'a> = State<'a, Mutex<Store>>;
@@ -17,7 +17,8 @@ struct Shown {
     id: String,
     name: String,
     app: App,
-    colour: u8,
+    #[serde(flatten)]
+    look: Look,
     normal: bool,
     status: Status,
 }
@@ -31,9 +32,20 @@ struct ShownApp {
 }
 
 #[derive(Serialize)]
+struct ShownColour {
+    name: &'static str,
+    value: &'static str,
+}
+
+#[derive(Serialize)]
 struct Everything {
     accounts: Vec<Shown>,
     apps: Vec<ShownApp>,
+    avatars: &'static [Avatar],
+    /// What a new account gets unless something else is chosen.
+    free_look: Look,
+    colours: Vec<ShownColour>,
+    recent: Vec<String>,
     view: View,
     version: &'static str,
     system: &'static str,
@@ -55,9 +67,13 @@ fn state(accounts: Accounts) -> Everything {
         accounts: store
             .accounts
             .iter()
-            .map(|a| Shown { id: a.id.clone(), name: a.name.clone(), app: a.app, colour: a.colour, normal: a.folder.is_none(), status: store.status(a) })
+            .map(|a| Shown { id: a.id.clone(), name: a.name.clone(), app: a.app, look: a.look.clone(), normal: a.folder.is_none(), status: store.status(a) })
             .collect(),
         apps: apps::ALL.into_iter().map(|a| ShownApp { id: a, name: a.name(), installed: installed.contains(&a), normal_listed: store.has_main(a) }).collect(),
+        avatars: store::avatars(),
+        free_look: store.free_look(),
+        colours: store::COLOURS.into_iter().map(|(name, value)| ShownColour { name, value }).collect(),
+        recent: store.recent.clone(),
         view: store.view.clone(),
         version: env!("CARGO_PKG_VERSION"),
         system: std::env::consts::OS,
@@ -71,13 +87,13 @@ fn open(accounts: Accounts, id: String) -> Result<(), String> {
 }
 
 #[tauri::command(async)]
-fn add(accounts: Accounts, name: String, app: App, normal: bool) -> Result<String, String> {
-    lock(&accounts).add(&name, app, normal)
+fn add(accounts: Accounts, name: String, app: App, normal: bool, look: Look) -> Result<String, String> {
+    lock(&accounts).add(&name, app, normal, look)
 }
 
 #[tauri::command(async)]
-fn rename(accounts: Accounts, id: String, name: String) -> Result<(), String> {
-    lock(&accounts).rename(&id, &name)
+fn edit(accounts: Accounts, id: String, name: String, look: Look) -> Result<(), String> {
+    lock(&accounts).edit(&id, &name, look)
 }
 
 #[tauri::command(async)]
@@ -132,7 +148,7 @@ pub fn run() {
             }
         }))
         .manage(Mutex::new(Store::load(&root)))
-        .invoke_handler(tauri::generate_handler![state, open, add, rename, remove, set_view, check_update, show_update])
+        .invoke_handler(tauri::generate_handler![state, open, add, edit, remove, set_view, check_update, show_update])
         .setup(|app| {
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Account Launcher")

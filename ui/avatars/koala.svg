@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>koala</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="koala">
+      <circle cx="18" cy="47" r="17" fill="#8f8d8f"/>
+      <circle cx="82" cy="47" r="17" fill="#8f8d8f"/>
+      <circle cx="19" cy="48" r="9.5" fill="#d9c3ba"/>
+      <circle cx="81" cy="48" r="9.5" fill="#d9c3ba"/>
+      <path d="M17 104 L17 63 C17 44.775 31.775 30 50 30 C68.225 30 83 44.775 83 63 L83 104 Z" fill="#aeabab"/>
+      <path d="M28.6 60 C28.6 61.572 29.439 63.025 30.8 63.811 C32.161 64.596 33.839 64.596 35.2 63.811 C36.561 63.025 37.4 61.572 37.4 60 C37.4 58.428 36.561 56.975 35.2 56.189 C33.839 55.404 32.161 55.404 30.8 56.189 C29.439 56.975 28.6 58.428 28.6 60 Z" fill="#2b2320"/>
+      <path d="M62.6 60 C62.6 61.572 63.439 63.025 64.8 63.811 C66.161 64.596 67.839 64.596 69.2 63.811 C70.561 63.025 71.4 61.572 71.4 60 C71.4 58.428 70.561 56.975 69.2 56.189 C67.839 55.404 66.161 55.404 64.8 56.189 C63.439 56.975 62.6 58.428 62.6 60 Z" fill="#2b2320"/>
+      <rect x="27.6" y="54.6" width="10.8" height="4.8" fill="#aeabab"/>
+      <line x1="28" y1="59.4" x2="38" y2="59.4" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="61.6" y="54.6" width="10.8" height="4.8" fill="#aeabab"/>
+      <line x1="62" y1="59.4" x2="72" y2="59.4" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="69" rx="7" ry="10" fill="#2b2320"/>
+      <path d="M45 87 C48.333 88.733 51.667 88.733 55 87" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

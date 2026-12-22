@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>eclipse</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="eclipse">
+      <circle cx="38" cy="52" r="27" fill="#fcf4e8"/>
+      <circle cx="62" cy="52" r="27" fill="#2b2320"/>
+      <path d="M50 27.815 C59.186 32.374 64.996 41.744 64.996 52 C64.996 62.256 59.186 71.626 50 76.185 C40.814 71.626 35.004 62.256 35.004 52 C35.004 41.744 40.814 32.374 50 27.815 Z" fill="#f6cf5f"/>
+    </g>
+  </g>
+</svg>

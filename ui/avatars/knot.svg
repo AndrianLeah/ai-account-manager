@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>knot</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="knot">
+      <path d="M62 52 C62 39.85 52.15 30 40 30 C27.85 30 18 39.85 18 52 C18 64.15 27.85 74 40 74 C52.15 74 62 64.15 62 52" fill="none" stroke="#fcf4e8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M82 52 C82 39.85 72.15 30 60 30 C47.85 30 38 39.85 38 52 C38 64.15 47.85 74 60 74 C72.15 74 82 64.15 82 52" fill="none" stroke="#2b2320" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M41.9 30.1 C47.715 30.601 53.093 33.393 56.85 37.86" fill="none" stroke="#fcf4e8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

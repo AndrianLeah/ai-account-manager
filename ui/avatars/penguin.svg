@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>penguin</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="penguin">
+      <path d="M14 104 L14 60 C14 40.118 30.118 24 50 24 C69.882 24 86 40.118 86 60 L86 104 Z" fill="#3d4a66"/>
+      <circle cx="38" cy="58" r="16" fill="#fcf4e8"/>
+      <circle cx="62" cy="58" r="16" fill="#fcf4e8"/>
+      <path d="M25 66 C41.667 60.667 58.333 60.667 75 66 L79 104 L21 104 Z" fill="#fcf4e8"/>
+      <circle cx="38" cy="57" r="3.5" fill="#2b2320"/>
+      <circle cx="62" cy="57" r="3.5" fill="#2b2320"/>
+      <polygon points="45,66 55,66 50,72" fill="#e9ae45" stroke="#e9ae45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M50 90 L38 84 L38 96 Z M50 90 L62 84 L62 96 Z" fill="#b9483b" stroke="#b9483b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M46.6 90 C46.6 91.215 47.248 92.337 48.3 92.944 C49.352 93.552 50.648 93.552 51.7 92.944 C52.752 92.337 53.4 91.215 53.4 90 C53.4 88.785 52.752 87.663 51.7 87.056 C50.648 86.448 49.352 86.448 48.3 87.056 C47.248 87.663 46.6 88.785 46.6 90 Z" fill="#93352b"/>
+    </g>
+  </g>
+</svg>

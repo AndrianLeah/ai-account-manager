@@ -112,9 +112,34 @@
         <h2 id="dialog-title"></h2>
         <p id="dialog-text"></p>
         <div id="dialog-fields">
-          <label class="field"><span>Name</span><input id="name" autocomplete="off" spellcheck="false" maxlength="40" /></label>
+          <div class="who">
+            <span id="preview" aria-hidden="true"></span>
+            <label class="field"><span>Name</span><input id="name" autocomplete="off" spellcheck="false" maxlength="40" /></label>
+          </div>
           <div class="field" id="app-field"><span>App</span><div class="segments words" id="app-choice" role="group" aria-label="App"></div></div>
           <label class="option" id="normal-field"><span id="normal-text"></span><input type="checkbox" class="switch" id="normal" /></label>
+          <div class="field">
+            <span>Avatar</span>
+            <div class="segments words" id="kinds" role="group" aria-label="Kind of avatar"><button type="button" data-kind="character">Characters</button><button type="button" data-kind="abstract">Abstract</button><button type="button" data-kind="initials">Initials</button></div>
+            <div id="avatars" role="radiogroup" aria-label="Avatar"></div>
+          </div>
+          <div class="field">
+            <label class="option" id="custom-row"><span>Customise background colour</span><input type="checkbox" class="switch" id="custom" /></label>
+            <span id="colour-label">Colour</span>
+            <div id="colour-choice">
+            <div class="colours" id="colours" role="radiogroup" aria-label="Colour"></div>
+            <div class="own-colours">
+              <button type="button" id="own" aria-controls="picker" title="Custom colour" aria-label="Custom colour"><svg><use href="#i-plus" /></svg></button>
+              <span id="recent-label">Recent</span>
+              <div class="colours" id="recent" role="radiogroup" aria-labelledby="recent-label"></div>
+              <div id="picker" hidden>
+                <div id="shade" role="slider" tabindex="0" aria-label="Shade" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+                <input type="range" id="hue" min="0" max="359" aria-label="Hue" />
+                <input id="hex" maxlength="7" autocomplete="off" spellcheck="false" aria-label="Colour code" />
+              </div>
+            </div>
+            </div>
+          </div>
         </div>
         <p id="dialog-error" role="alert"></p>
         <div class="buttons"><button class="button" type="button" id="cancel">Cancel</button><button class="button primary" id="ok"></button></div>

@@ -12,7 +12,7 @@
     "allow-state",
     "allow-open",
     "allow-add",
-    "allow-rename",
+    "allow-edit",
     "allow-remove",
     "allow-set-view",
     "allow-check-update",

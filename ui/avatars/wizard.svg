@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>wizard</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="wizard">
+      <rect x="22" y="50" width="56" height="26" fill="#f3c9ae"/>
+      <path d="M18 60 C28.667 69.333 39.333 72 50 68 C60.667 72 71.333 69.333 82 60 C83.333 89.333 72.667 104 50 104 C27.333 104 16.667 89.333 18 60 Z" fill="#fcf4e8"/>
+      <circle cx="38" cy="61" r="3.2" fill="#2b2320"/>
+      <circle cx="62" cy="61" r="3.2" fill="#2b2320"/>
+      <path d="M44.6 67 C44.6 68.501 45.629 69.887 47.3 70.637 C48.971 71.388 51.029 71.388 52.7 70.637 C54.371 69.887 55.4 68.501 55.4 67 C55.4 65.499 54.371 64.113 52.7 63.363 C51.029 62.612 48.971 62.612 47.3 63.363 C45.629 64.113 44.6 65.499 44.6 67 Z" fill="#e3a184"/>
+      <line x1="45" y1="80" x2="55" y2="80" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M33 84 C34.333 89.333 37 93.333 41 96 M67 84 C65.667 89.333 63 93.333 59 96" fill="none" stroke="#dccfbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 48 C31.333 41.333 38.333 28.667 41 10 C50.333 2.667 60.667 4 72 14 C65.333 14.667 62.667 18 64 24 C66 34.667 71.333 42.667 80 48 Z" fill="#3d4a66"/>
+      <ellipse cx="50" cy="48" rx="42" ry="7.5" fill="#303b54"/>
+      <path d="M52 18 C52 22.667 54.333 25 59 25 C54.333 25 52 27.333 52 32 C52 27.333 49.667 25 45 25 C49.667 25 52 22.667 52 18 Z" fill="#f6cf5f"/>
+      <path d="M43 33 C43 35.667 44.333 37 47 37 C44.333 37 43 38.333 43 41 C43 38.333 41.667 37 39 37 C41.667 37 43 35.667 43 33 Z" fill="#f6cf5f"/>
+    </g>
+  </g>
+</svg>

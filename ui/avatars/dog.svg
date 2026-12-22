@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>dog</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="dog">
+      <path d="M15 104 L15 63 C15 43.67 30.67 28 50 28 C69.33 28 85 43.67 85 63 L85 104 Z" fill="#fcf4e8"/>
+      <ellipse cx="65" cy="58" rx="12" ry="15" fill="#cf9462"/>
+      <circle cx="36" cy="60" r="3.5" fill="#2b2320"/>
+      <circle cx="64" cy="60" r="3.5" fill="#2b2320"/>
+      <path d="M28 36 C14 33.333 6.667 41.333 6 60 C5.333 77.333 9 85.667 17 85 C25 83.667 29 74.667 29 58 Z M72 36 C86 33.333 93.333 41.333 94 60 C94.667 77.333 91 85.667 83 85 C75 83.667 71 74.667 71 58 Z" fill="#8a5233"/>
+      <ellipse cx="50" cy="69" rx="6.6" ry="5" fill="#2b2320"/>
+      <path d="M50 74 L50 77 C49.333 79.4 47 80.267 43 79.6 M50 77 C50.667 79.4 53 80.267 57 79.6" fill="none" stroke="#2b2320" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="15" y="90" width="70" height="6" fill="#b9483b"/>
+      <circle cx="50" cy="96" r="4" fill="#e9ae45"/>
+    </g>
+  </g>
+</svg>

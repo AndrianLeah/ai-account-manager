@@ -9,10 +9,96 @@ use crate::apps::{self, App};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const MAX_NAME: usize = 40;
-const COLOURS: u8 = 8;
+/// The colours always on offer. The first eight are the avatars' own.
+pub const COLOURS: [(&str, &str); 12] = [
+    ("Terracotta", "#e08d6f"),
+    ("Sky", "#7fadd9"),
+    ("Sage", "#93ab74"),
+    ("Mauve", "#c792b2"),
+    ("Sand", "#ddb26a"),
+    ("Teal", "#6fb5ae"),
+    ("Lilac", "#a59ddb"),
+    ("Coral", "#db8279"),
+    ("Yellow", "#efc94f"),
+    ("Forest", "#3f7a54"),
+    ("Cobalt", "#4468b8"),
+    ("Graphite", "#555a68"),
+];
+/// How many of the user's own colours are kept to use again.
+const MAX_RECENT: usize = 8;
+
+/// Six digits and nothing else: it ends up in the window's styles.
+fn is_colour(text: &str) -> bool {
+    text.len() == 7 && text.starts_with('#') && text[1..].bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The first version saved a number: the avatar brings its own colour now.
+fn read_colour<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Option<String>, D::Error> {
+    Ok(serde_json::Value::deserialize(from)?.as_str().map(String::from))
+}
+
+/// The avatar of an account that shows the first letters of its name instead of a picture.
+const INITIALS: &str = "initials";
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Character,
+    Abstract,
+}
+
+/// A picture in `ui/avatars`, with the colour it comes with.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Avatar {
+    pub id: String,
+    pub kind: Kind,
+    pub colour: String,
+}
+
+pub fn avatars() -> &'static [Avatar] {
+    static ALL: OnceLock<Vec<Avatar>> = OnceLock::new();
+    ALL.get_or_init(|| serde_json::from_str(include_str!("../../ui/avatars.json")).unwrap_or_default())
+}
+
+/// How an account looks on the screen.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Look {
+    /// One of the avatars, or the initials.
+    pub avatar: String,
+    /// As `#rrggbb`, in small letters. None: the one the avatar comes with.
+    #[serde(deserialize_with = "read_colour")]
+    pub colour: Option<String>,
+}
+
+impl Look {
+    fn check(&self) -> Result<(), String> {
+        if self.avatar != INITIALS && !avatars().iter().any(|a| a.id == self.avatar) {
+            Err("This avatar isn't in the launcher any more. Choose another.".into())
+        } else if self.colour.as_deref().map_or(self.avatar == INITIALS, |c| !is_colour(c)) {
+            Err("Write the colour as six digits, for example #7fadd9.".into())
+        } else {
+            Ok(())
+        }
+    }
+
+    fn shown_colour(&self) -> Option<&str> {
+        self.colour.as_deref().or_else(|| avatars().iter().find(|a| a.id == self.avatar).map(|a| a.colour.as_str()))
+    }
+
+    /// The character that the fewest accounts have, in the colour that the fewest have.
+    fn free(accounts: &[Account]) -> Look {
+        let same = |a: &Avatar| accounts.iter().filter(|o| o.look.avatar == a.id).count();
+        let same_colour = |a: &Avatar| accounts.iter().filter(|o| o.look.shown_colour() == Some(&a.colour)).count();
+        let characters = avatars().iter().filter(|a| a.kind == Kind::Character);
+        let free = characters.min_by_key(|a| (same(a), same_colour(a)));
+        free.map(|a| Look { avatar: a.id.clone(), colour: None }).unwrap_or_default()
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Account {
@@ -21,8 +107,8 @@ pub struct Account {
     pub app: App,
     /// The account's own folder. None: the app's normal sign-in.
     pub folder: Option<PathBuf>,
-    #[serde(default)]
-    pub colour: u8,
+    #[serde(flatten)]
+    pub look: Look,
     /// Opened at least once, so its folder should be there.
     #[serde(default)]
     pub opened: bool,
@@ -81,6 +167,9 @@ struct Saved {
     /// Apps whose normal sign-in was already put on the list, so taking it off lasts.
     #[serde(default)]
     known: Vec<App>,
+    /// Colours of the user's own, the last one first.
+    #[serde(default)]
+    recent: Vec<String>,
     /// Read one by one: an entry this version doesn't understand is kept as it is.
     accounts: Vec<serde_json::Value>,
 }
@@ -90,6 +179,7 @@ pub struct Store {
     pub view: View,
     pub accounts: Vec<Account>,
     known: Vec<App>,
+    pub recent: Vec<String>,
     not_understood: Vec<serde_json::Value>,
     /// What had to be repaired while loading, to tell the user once.
     pub notice: Option<String>,
@@ -98,14 +188,28 @@ pub struct Store {
 impl Store {
     pub fn load(root: &Path) -> Store {
         let (saved, notice) = read(root);
-        let mut store = Store { root: root.to_path_buf(), view: saved.view, accounts: vec![], known: saved.known, not_understood: vec![], notice };
+        let mut store =
+            Store { root: root.to_path_buf(), view: saved.view, accounts: vec![], known: saved.known, recent: saved.recent, not_understood: vec![], notice };
+        store.recent.retain(|c| is_colour(c));
+        store.recent.truncate(MAX_RECENT);
         for value in saved.accounts {
             match serde_json::from_value::<Account>(value.clone()) {
                 Ok(account) if store.is_usable(&account) => store.accounts.push(account),
                 _ => store.not_understood.push(value),
             }
         }
+        // Lists from before the avatars, and avatars this version doesn't have.
+        for i in 0..store.accounts.len() {
+            if store.accounts[i].look.check().is_err() {
+                let others: Vec<Account> = store.accounts.iter().filter(|a| a.look.check().is_ok()).cloned().collect();
+                store.accounts[i].look = Look::free(&others);
+            }
+        }
         store
+    }
+
+    pub fn free_look(&self) -> Look {
+        Look::free(&self.accounts)
     }
 
     fn is_usable(&self, account: &Account) -> bool {
@@ -129,7 +233,7 @@ impl Store {
                 store.known.push(app);
                 if !store.has_main(app) {
                     let name = store.free_name(app.name());
-                    store.insert(name, app, None);
+                    store.insert(name, app, None, store.free_look());
                 }
             }
             Ok(())
@@ -168,22 +272,29 @@ impl Store {
         }
     }
 
-    pub fn add(&mut self, name: &str, app: App, normal_sign_in: bool) -> Result<String, String> {
+    pub fn add(&mut self, name: &str, app: App, normal_sign_in: bool, look: Look) -> Result<String, String> {
         let name = self.check_name(name, None)?;
+        look.check()?;
         if normal_sign_in && self.has_main(app) {
             return Err(format!("{}'s normal sign-in is already on the list.", app.name()));
         }
         self.change(|store| {
+            store.remember(look.colour.as_deref());
             let folder = (!normal_sign_in).then(|| store.root.join("accounts"));
-            Ok(store.insert(name, app, folder))
+            Ok(store.insert(name, app, folder, look))
         })
     }
 
-    pub fn rename(&mut self, id: &str, name: &str) -> Result<(), String> {
+    pub fn edit(&mut self, id: &str, name: &str, look: Look) -> Result<(), String> {
         self.find(id)?;
         let name = self.check_name(name, Some(id))?;
+        look.check()?;
         self.change(|store| {
-            store.accounts.iter_mut().filter(|a| a.id == id).for_each(|a| a.name = name.clone());
+            if let Some(account) = store.accounts.iter_mut().find(|a| a.id == id) {
+                account.name = name;
+                account.look = look.clone();
+            }
+            store.remember(look.colour.as_deref());
             Ok(())
         })
     }
@@ -242,6 +353,16 @@ impl Store {
         Ok(name)
     }
 
+    /// Keeps a colour of the user's own, to use it again on other accounts.
+    fn remember(&mut self, colour: Option<&str>) {
+        let Some(colour) = colour else { return };
+        if COLOURS.iter().all(|(_, c)| *c != colour) {
+            self.recent.retain(|c| c != colour);
+            self.recent.insert(0, colour.to_string());
+            self.recent.truncate(MAX_RECENT);
+        }
+    }
+
     fn free_name(&self, wanted: &str) -> String {
         std::iter::once(wanted.to_string())
             .chain((2..).map(|n| format!("{wanted} {n}")))
@@ -250,12 +371,11 @@ impl Store {
     }
 
     /// `parent` is where the account's own folder goes; without it, it is the normal sign-in.
-    fn insert(&mut self, name: String, app: App, parent: Option<PathBuf>) -> String {
+    fn insert(&mut self, name: String, app: App, parent: Option<PathBuf>, look: Look) -> String {
         let id = self.free_id();
         // The app's name is in the folder's, so that a lost list can be made again.
         let folder = parent.map(|p| p.join(folder_name(app, &id)));
-        let colour = (0..COLOURS).min_by_key(|c| self.accounts.iter().filter(|a| a.colour == *c).count()).unwrap_or(0);
-        self.accounts.push(Account { id: id.clone(), name, app, folder, colour, opened: false });
+        self.accounts.push(Account { id: id.clone(), name, app, folder, look, opened: false });
         id
     }
 
@@ -266,10 +386,10 @@ impl Store {
 
     /// Makes a change and saves it. If it can't be saved, the list goes back to how it was.
     fn change<T>(&mut self, change: impl FnOnce(&mut Store) -> Result<T, String>) -> Result<T, String> {
-        let before = (self.view.clone(), self.accounts.clone(), self.known.clone());
+        let before = (self.view.clone(), self.accounts.clone(), self.known.clone(), self.recent.clone());
         let result = change(self).and_then(|value| self.save().map(|()| value));
         if result.is_err() {
-            (self.view, self.accounts, self.known) = before;
+            (self.view, self.accounts, self.known, self.recent) = before;
         }
         result
     }
@@ -280,7 +400,7 @@ impl Store {
             accounts.push(serde_json::to_value(account).map_err(|e| e.to_string())?);
         }
         accounts.extend(self.not_understood.iter().cloned());
-        let saved = Saved { view: self.view.clone(), known: self.known.clone(), accounts };
+        let saved = Saved { view: self.view.clone(), known: self.known.clone(), recent: self.recent.clone(), accounts };
         let text = serde_json::to_string_pretty(&saved).map_err(|e| e.to_string())?;
         write(&self.root, &text).map_err(|e| format!("The list of accounts couldn't be saved: {e}"))
     }
@@ -362,7 +482,7 @@ fn from_folders(root: &Path) -> Vec<serde_json::Value> {
                     name: format!("{} account {number}", app.name()),
                     app,
                     folder: Some(folder.clone()),
-                    colour: found.len() as u8 % COLOURS,
+                    look: Look::default(),
                     opened: true,
                 });
             }

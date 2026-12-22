@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>sun</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="sun">
+      <polygon points="50,7 55,22 45,22" fill="#fcf4e8"/>
+      <polygon points="70.5,17.493 69.83,28.653 61.17,23.653" fill="#fcf4e8"/>
+      <polygon points="89.837,30 79.347,41.83 74.347,33.17" fill="#fcf4e8"/>
+      <polygon points="91,53 81,58 81,48" fill="#fcf4e8"/>
+      <polygon points="89.837,76 74.347,72.83 79.347,64.17" fill="#fcf4e8"/>
+      <polygon points="70.5,88.507 61.17,82.347 69.83,77.347" fill="#fcf4e8"/>
+      <polygon points="50,99 45,84 55,84" fill="#fcf4e8"/>
+      <polygon points="29.5,88.507 30.17,77.347 38.83,82.347" fill="#fcf4e8"/>
+      <polygon points="10.163,76 20.653,64.17 25.653,72.83" fill="#fcf4e8"/>
+      <polygon points="9,53 19,48 19,58" fill="#fcf4e8"/>
+      <polygon points="10.163,30 25.653,33.17 20.653,41.83" fill="#fcf4e8"/>
+      <polygon points="29.5,17.493 38.83,23.653 30.17,28.653" fill="#fcf4e8"/>
+      <circle cx="50" cy="53" r="27" fill="#fcf4e8"/>
+      <path d="M35.5 51 C38.5 53.667 41.5 53.667 44.5 51 M55.5 51 C58.5 53.667 61.5 53.667 64.5 51" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="50,52 50,60 53,60" fill="none" stroke="#c99c4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M45 66 C48.333 67.733 51.667 67.733 55 66" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

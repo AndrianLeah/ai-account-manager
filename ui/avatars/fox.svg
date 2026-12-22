@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>fox</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="fox">
+      <path d="M15 104 L15 56 L19 23 C19.667 19.667 21.333 19 24 21 L43 35 L57 35 L76 21 C78.667 19 80.333 19.667 81 23 L85 56 L85 104 Z" fill="#e8894a" stroke="#e8894a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M24 30 L26 43 L35 35 Z M76 30 L74 43 L65 35 Z" fill="#6d3f2c"/>
+      <path d="M13 68 C28.333 66.667 40.667 73.333 50 88 C59.333 73.333 71.667 66.667 87 68 L87 104 L13 104 Z" fill="#fcf4e8"/>
+      <path d="M29.6 61 C29.6 62.572 30.439 64.025 31.8 64.811 C33.161 65.596 34.839 65.596 36.2 64.811 C37.561 64.025 38.4 62.572 38.4 61 C38.4 59.428 37.561 57.975 36.2 57.189 C34.839 56.404 33.161 56.404 31.8 57.189 C30.439 57.975 29.6 59.428 29.6 61 Z" fill="#2b2320"/>
+      <path d="M61.6 61 C61.6 62.572 62.439 64.025 63.8 64.811 C65.161 65.596 66.839 65.596 68.2 64.811 C69.561 64.025 70.4 62.572 70.4 61 C70.4 59.428 69.561 57.975 68.2 57.189 C66.839 56.404 65.161 56.404 63.8 57.189 C62.439 57.975 61.6 59.428 61.6 61 Z" fill="#2b2320"/>
+      <rect x="28.6" y="55.6" width="10.8" height="4.8" fill="#e8894a"/>
+      <line x1="29" y1="60.4" x2="39" y2="60.4" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="60.6" y="55.6" width="10.8" height="4.8" fill="#e8894a"/>
+      <line x1="61" y1="60.4" x2="71" y2="60.4" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M44.6 84 C44.6 85.429 45.629 86.75 47.3 87.464 C48.971 88.179 51.029 88.179 52.7 87.464 C54.371 86.75 55.4 85.429 55.4 84 C55.4 82.571 54.371 81.25 52.7 80.536 C51.029 79.821 48.971 79.821 47.3 80.536 C45.629 81.25 44.6 82.571 44.6 84 Z" fill="#2b2320"/>
+      <path d="M50 88 L50 91 C49.333 93.4 47.333 94.267 44 93.6 M50 91 C50.667 93.4 52.667 94.267 56 93.6" fill="none" stroke="#2b2320" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

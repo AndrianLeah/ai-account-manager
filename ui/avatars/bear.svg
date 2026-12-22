@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>bear</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="bear">
+      <circle cx="25" cy="38" r="13" fill="#7a4f3a"/>
+      <circle cx="75" cy="38" r="13" fill="#7a4f3a"/>
+      <circle cx="25" cy="38" r="6.5" fill="#a87a5e"/>
+      <circle cx="75" cy="38" r="6.5" fill="#a87a5e"/>
+      <path d="M15 104 L15 66 C15 46.67 30.67 31 50 31 C69.33 31 85 46.67 85 66 L85 104 Z" fill="#7a4f3a"/>
+      <ellipse cx="50" cy="78" rx="16" ry="12" fill="#c79b7b"/>
+      <path d="M44.6 72.5 C44.6 73.858 45.629 75.112 47.3 75.791 C48.971 76.47 51.029 76.47 52.7 75.791 C54.371 75.112 55.4 73.858 55.4 72.5 C55.4 71.142 54.371 69.888 52.7 69.209 C51.029 68.53 48.971 68.53 47.3 69.209 C45.629 69.888 44.6 71.142 44.6 72.5 Z" fill="#2b2320"/>
+      <path d="M50 77 L50 80 C49.333 82.4 47 83.267 43 82.6 M50 80 C50.667 82.4 53 83.267 57 82.6" fill="none" stroke="#2b2320" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="35" cy="61" r="3.5" fill="#2b2320"/>
+      <circle cx="65" cy="61" r="3.5" fill="#2b2320"/>
+    </g>
+  </g>
+</svg>

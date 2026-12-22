@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>arches</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="arches">
+      <path d="M14 110 L14 58 C14 38.118 30.118 22 50 22 C69.882 22 86 38.118 86 58 L86 110" fill="none" stroke="#fcf4e8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M31 110 L31 58 C31 47.507 39.507 39 50 39 C60.493 39 69 47.507 69 58 L69 110" fill="none" stroke="#2b2320" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M44 104 L44 60 C44 56.686 46.686 54 50 54 C53.314 54 56 56.686 56 60 L56 104 Z" fill="#fcf4e8"/>
+    </g>
+  </g>
+</svg>

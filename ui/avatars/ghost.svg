@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>ghost</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="ghost">
+      <path d="M20 84 L20 48 C20 31.431 33.431 18 50 18 C66.569 18 80 31.431 80 48 L80 84 C80 89 75 90 72 86 C69 82 65 82 62 86 C59 91 55 91 52 87 C51 85 49 85 48 87 C45 91 41 91 38 86 C35 82 31 82 28 86 C25 90 20 89 20 84 Z" fill="#fcf4e8"/>
+      <ellipse cx="40" cy="50" rx="4.2" ry="6.2" fill="#2b2320"/>
+      <ellipse cx="60" cy="50" rx="4.2" ry="6.2" fill="#2b2320"/>
+      <ellipse cx="50" cy="64" rx="3" ry="3.6" fill="#2b2320"/>
+    </g>
+  </g>
+</svg>

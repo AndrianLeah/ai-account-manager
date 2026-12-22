@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>dino</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="dino">
+      <polygon points="27,40 30,24 41,30 50,14 59,30 70,24 73,40" fill="#c98d3a" stroke="#c98d3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15 104 L15 62 C15 42.67 30.67 27 50 27 C69.33 27 85 42.67 85 62 L85 104 Z" fill="#558c79"/>
+      <ellipse cx="50" cy="80" rx="27" ry="16" fill="#7fb09d"/>
+      <circle cx="33" cy="57" r="4.8" fill="#2b2320"/>
+      <path d="M62.2 57 C62.2 58.715 63.115 60.299 64.6 61.157 C66.085 62.014 67.915 62.014 69.4 61.157 C70.885 60.299 71.8 58.715 71.8 57 C71.8 55.285 70.885 53.701 69.4 52.843 C67.915 51.986 66.085 51.986 64.6 52.843 C63.115 53.701 62.2 55.285 62.2 57 Z" fill="#2b2320"/>
+      <rect x="27.2" y="51.2" width="11.6" height="5.2" fill="#558c79"/>
+      <line x1="27.6" y1="56.4" x2="38.4" y2="56.4" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="61.2" y="51.2" width="11.6" height="5.2" fill="#558c79"/>
+      <line x1="61.6" y1="56.4" x2="72.4" y2="56.4" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="43" cy="74" r="1.8" fill="#2b2320"/>
+      <circle cx="57" cy="74" r="1.8" fill="#2b2320"/>
+      <line x1="33" y1="85" x2="67" y2="85" fill="none" stroke="#2b2320" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 86 L41 92 L44 86 Z M56 86 L59 92 L62 86 Z" fill="#ffffff"/>
+    </g>
+  </g>
+</svg>

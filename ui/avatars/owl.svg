@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>owl</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="owl">
+      <path d="M16 104 L16 50 L19 25 C26.333 27.667 32.667 30.333 38 33 L62 33 C67.333 30.333 73.667 27.667 81 25 L84 50 L84 104 Z" fill="#75503b" stroke="#75503b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="98" rx="22" ry="24" fill="#b88c68"/>
+      <circle cx="34" cy="56" r="16" fill="#fcf4e8"/>
+      <circle cx="66" cy="56" r="16" fill="#fcf4e8"/>
+      <circle cx="34" cy="58" r="7.5" fill="#2b2320"/>
+      <circle cx="66" cy="58" r="7.5" fill="#2b2320"/>
+      <path d="M17 53 C17 43.611 24.611 36 34 36 C43.389 36 51 43.611 51 53 Z M49 53 C49 43.611 56.611 36 66 36 C75.389 36 83 43.611 83 53 Z" fill="#5f3f2d"/>
+      <path d="M19 53 L49 53 M51 53 L81 53" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="46,67 54,67 50,74" fill="#e9ae45" stroke="#e9ae45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42 84 C44.667 87 47.333 87 50 84 C52.667 87 55.333 87 58 84 M37 92 C39.887 95 42.777 95 45.67 92 C48.557 95 51.447 95 54.34 92 C57.227 95 60.117 95 63.01 92" fill="none" stroke="#75503b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

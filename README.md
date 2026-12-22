@@ -4,6 +4,10 @@ Opens Claude Desktop and Codex with the account you choose, several at the same 
 
 Each account gets a folder of its own, where the app keeps that account's sign-in and settings. You sign in once per account.
 
+Each one also gets a face: a character, an abstract picture or its initials, on any colour you like.
+
+![The 56 avatars](avatars/avatars.webp)
+
 *Unofficial: not made or approved by Anthropic or OpenAI. It relies on how their apps work today, so an update of theirs may break it.*
 
 ## Install
@@ -56,5 +60,7 @@ npm run dev                      # run it
 npm run build                    # make the installer for this system
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
+
+`node avatars/build.mjs` draws the avatars again from `avatars/avatars.js`. It needs VectorCraft; the result is in the repository, so building the launcher doesn't.
 
 `ACCOUNT_LAUNCHER_FOLDER` points the launcher to another folder, to try things without touching your accounts.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>moon</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="moon">
+      <path d="M66 12 C45.011 5.368 22.531 16.493 15.073 37.202 C7.614 57.911 17.839 80.815 38.236 89.088 C58.634 97.362 81.924 88.053 91 68 C78.283 66.939 67.151 59.042 61.949 47.389 C56.747 35.736 58.299 22.176 66 12 Z" fill="#f5e3b3"/>
+      <circle cx="34" cy="31" r="4.5" fill="#e2cb91"/>
+      <path d="M20.6 78 C20.6 79.215 21.248 80.337 22.3 80.944 C23.352 81.552 24.648 81.552 25.7 80.944 C26.752 80.337 27.4 79.215 27.4 78 C27.4 76.785 26.752 75.663 25.7 75.056 C24.648 74.448 23.352 74.448 22.3 75.056 C21.248 75.663 20.6 76.785 20.6 78 Z" fill="#e2cb91"/>
+      <circle cx="60" cy="82" r="5" fill="#e2cb91"/>
+      <path d="M22 55 C25 57.667 28 57.667 31 55 M42 55 C45 57.667 48 57.667 51 55" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M33 67 C35.667 68.6 38.333 68.6 41 67" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M78 20 C78 25.333 80.667 28 86 28 C80.667 28 78 30.667 78 36 C78 30.667 75.333 28 70 28 C75.333 28 78 25.333 78 20 Z" fill="#fcf4e8"/>
+      <path d="M90 41 C90 44.333 91.667 46 95 46 C91.667 46 90 47.667 90 51 C90 47.667 88.333 46 85 46 C88.333 46 90 44.333 90 41 Z" fill="#fcf4e8"/>
+    </g>
+  </g>
+</svg>

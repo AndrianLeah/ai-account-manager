@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>alien</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="alien">
+      <path d="M32 104 C33.333 94.667 39.333 90 50 90 C60.667 90 66.667 94.667 68 104 Z" fill="#5b8f66"/>
+      <path d="M50 12 C76.667 12 89 24 87 48 C85 66.667 76.667 80.333 62 89 C54 93.667 46 93.667 38 89 C23.333 80.333 15 66.667 13 48 C11 24 23.333 12 50 12 Z" fill="#7bb083"/>
+      <path d="M24.321 57.864 C27.466 64.928 33.901 68.924 38.694 66.79 C43.488 64.656 44.824 57.2 41.679 50.136 C38.534 43.072 32.099 39.076 27.306 41.21 C22.512 43.344 21.176 50.8 24.321 57.864 Z" fill="#2b2320"/>
+      <path d="M58.321 50.136 C55.176 57.2 56.512 64.656 61.306 66.79 C66.099 68.924 72.534 64.928 75.679 57.864 C78.824 50.8 77.488 43.344 72.694 41.21 C67.901 39.076 61.466 43.072 58.321 50.136 Z" fill="#2b2320"/>
+      <path d="M29 46 L33 44 M67 44 L71 46" fill="none" stroke="#8b8380" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="45" y1="79" x2="55" y2="79" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

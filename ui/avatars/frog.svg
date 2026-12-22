@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>frog</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="frog">
+      <circle cx="29" cy="42" r="15" fill="#6f9d5c"/>
+      <circle cx="71" cy="42" r="15" fill="#6f9d5c"/>
+      <path d="M8 104 L8 78 C8 59.222 26.804 44 50 44 C73.196 44 92 59.222 92 78 L92 104 Z" fill="#6f9d5c"/>
+      <circle cx="29" cy="41" r="10" fill="#fcf4e8"/>
+      <circle cx="71" cy="41" r="10" fill="#fcf4e8"/>
+      <circle cx="29" cy="43" r="5" fill="#2b2320"/>
+      <circle cx="71" cy="43" r="5" fill="#2b2320"/>
+      <path d="M18.4 41 C18.4 35.146 23.146 30.4 29 30.4 C34.854 30.4 39.6 35.146 39.6 41 Z M60.4 41 C60.4 35.146 65.146 30.4 71 30.4 C76.854 30.4 81.6 35.146 81.6 41 Z" fill="#5c874b"/>
+      <path d="M19 41 L39 41 M61 41 L81 41" fill="none" stroke="#2b2320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="46" cy="64" r="1.5" fill="#2b2320"/>
+      <circle cx="54" cy="64" r="1.5" fill="#2b2320"/>
+      <path d="M28 77 C42.667 81.667 57.333 81.667 72 77" fill="none" stroke="#2b2320" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

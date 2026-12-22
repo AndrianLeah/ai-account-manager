@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>viking</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="viking">
+      <path d="M19 47 C7 45 1.667 35 3 17 C9 25.667 17 31 27 33 Z M81 47 C93 45 98.333 35 97 17 C91 25.667 83 31 73 33 Z" fill="#fcf4e8"/>
+      <rect x="20" y="50" width="60" height="30" fill="#f3c9ae"/>
+      <path d="M17 62 C27 71.333 38 74 50 70 C62 74 73 71.333 83 62 L83 80 C83 96 72 104 50 104 C28 104 17 96 17 80 Z" fill="#b85f30"/>
+      <path d="M16 54 C16 35.775 31.222 21 50 21 C68.778 21 84 35.775 84 54 Z" fill="#a5adb7"/>
+      <path d="M12 53 C12 50.791 13.791 49 16 49 L84 49 C86.209 49 88 50.791 88 53 L88 55 C88 57.209 86.209 59 84 59 L16 59 C13.791 59 12 57.209 12 55 Z M46 24 L54 24 L54 52 L46 52 Z" fill="#77808c"/>
+      <circle cx="24" cy="54" r="2" fill="#fcf4e8"/>
+      <circle cx="76" cy="54" r="2" fill="#fcf4e8"/>
+      <circle cx="38" cy="65.5" r="3.2" fill="#2b2320"/>
+      <circle cx="62" cy="65.5" r="3.2" fill="#2b2320"/>
+      <ellipse cx="50" cy="69" rx="5" ry="4" fill="#e3a184"/>
+      <line x1="44" y1="82" x2="56" y2="82" fill="none" stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42 104 L42 95 M50 104 L50 94 M58 104 L58 95" fill="none" stroke="#8f4a26" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

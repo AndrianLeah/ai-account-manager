@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>panda</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="panda">
+      <circle cx="23" cy="38" r="13" fill="#2b2320"/>
+      <circle cx="77" cy="38" r="13" fill="#2b2320"/>
+      <path d="M14 104 L14 66 C14 46.118 30.118 30 50 30 C69.882 30 86 46.118 86 66 L86 104 Z" fill="#fcf4e8"/>
+      <path d="M27.75 59.619 C26.052 63.192 25.876 67.162 27.289 70.016 C28.702 72.87 31.487 74.168 34.581 73.417 C37.676 72.665 40.604 69.978 42.25 66.381 C43.948 62.808 44.124 58.838 42.711 55.984 C41.298 53.13 38.513 51.832 35.419 52.583 C32.324 53.335 29.396 56.022 27.75 59.619 Z" fill="#2b2320"/>
+      <path d="M57.75 66.381 C59.396 69.978 62.324 72.665 65.419 73.417 C68.513 74.168 71.298 72.87 72.711 70.016 C74.124 67.162 73.948 63.192 72.25 59.619 C70.604 56.022 67.676 53.335 64.581 52.583 C61.487 51.832 58.702 53.13 57.289 55.984 C55.876 58.838 56.052 62.808 57.75 66.381 Z" fill="#2b2320"/>
+      <path d="M33 62 L39 62 M61 62 L67 62" fill="none" stroke="#fcf4e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="74" rx="5" ry="3.6" fill="#2b2320"/>
+      <path d="M50 78 L50 81 C49.333 83.4 47.333 84.267 44 83.6 M50 81 C50.667 83.4 52.667 84.267 56 83.6" fill="none" stroke="#2b2320" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
