@@ -6,6 +6,13 @@ import { closePopover } from './popover.ts'
 const TOAST_TIME = 5000
 
 let timer: number | undefined
+/** Whether what the dialog asked about is being done: it can't be taken back, so the dialog stays. */
+let working = false
+// The key itself, since browsers let a dialog refuse only the first of two `cancel` events.
+document.addEventListener('keydown', (event) => {
+  if (working && event.key === 'Escape') event.preventDefault()
+})
+
 export function toast(text: string) {
   const node = $('#toast')
   node.textContent = text
@@ -44,7 +51,8 @@ export function ask(question: Question): Promise<boolean> {
   if (dialog.open) return Promise.resolve(false)
   closePopover()
   const ok = $as(HTMLButtonElement, '#dialog-ok')
-  const [back, problem] = [$('#dialog-cancel'), $('#dialog-error')]
+  const [back, problem] = [$as(HTMLButtonElement, '#dialog-cancel'), $('#dialog-error')]
+  const setWorking = (on: boolean) => (working = ok.disabled = back.disabled = on)
   $('#dialog-title').textContent = title
   $('#dialog-text').textContent = text
   $('#dialog-body').replaceChildren(...(body ? [body] : []))
@@ -57,17 +65,18 @@ export function ask(question: Question): Promise<boolean> {
     let done = false
     $('form', dialog).onsubmit = async (event) => {
       event.preventDefault()
-      if (ok.disabled) return
-      ok.disabled = true
+      if (working) return
+      setWorking(true)
+      problem.textContent = ''
       try {
         await submit?.()
         done = true
         dialog.close()
       } catch (error) {
         problem.textContent = String(error)
-        focus?.focus()
       }
-      ok.disabled = false
+      setWorking(false)
+      if (!done) (focus ?? back).focus()
     }
     back.onclick = () => dialog.close()
     dialog.onclose = () => resolve(done)

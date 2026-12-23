@@ -8,13 +8,23 @@ mod this;
 #[cfg(unix)]
 mod unix;
 
-pub use this::{discard, is_locked, main_folder, not_found, open_page, places, program_of, start_installer, INSTALLER};
+pub use this::{is_locked, main_folder, open_page, places, program_of, start_installer, start_store_app, store_app, BIN, INSTALLER};
 
+use crate::app::App;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
 
 pub fn home() -> Option<PathBuf> {
     std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from)
+}
+
+/// Moves an account's folder to the bin. It is all there or not at all.
+pub fn discard(folder: &Path) -> Result<(), String> {
+    this::discard(folder).map_err(|why| format!("The account's folder couldn't be moved to the {BIN}, so nothing was removed. {why}"))
+}
+
+pub fn not_found(app: App) -> String {
+    format!("{} wasn't found. {} The account's sign-in is still here.", app.name(), this::how_to_install(app))
 }
 
 /// Makes a folder that only this user can open. On Windows the user's folder already is.

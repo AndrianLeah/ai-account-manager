@@ -2,28 +2,29 @@
 
 use super::{vscode, App};
 use crate::system;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// What an app is told when it starts: its options, and the variables only it gets.
+#[derive(Debug, Default, PartialEq)]
+pub struct Told {
+    pub args: Vec<OsString>,
+    pub env: Vec<(&'static str, PathBuf)>,
+}
+
 #[derive(Debug, PartialEq)]
-pub struct Launch {
-    program: PathBuf,
-    args: Vec<OsString>,
-    env: Vec<(&'static str, PathBuf)>,
+pub enum Launch {
+    Program(PathBuf, Told),
+    /// The system starts it by its id, as the Start menu does. It hears nothing from here.
+    StoreApp(String),
 }
 
-/// Tells the Claude extension of VS Code where to keep everything, the sign-in too.
-const CLAUDE_FOLDER: &str = "CLAUDE_CONFIG_DIR";
-
-/// Where Codex keeps an account's sign-in and settings.
-pub fn codex_home(folder: &Path) -> PathBuf {
-    folder.join("home")
-}
-
-fn join(start: &str, path: &Path) -> OsString {
-    let mut text = OsString::from(start);
+/// `name=path`, as options and variables are written.
+pub fn option(name: &str, path: &Path) -> OsString {
+    let mut text = OsString::from(name);
+    text.push("=");
     text.push(path);
     text
 }
@@ -31,66 +32,62 @@ fn join(start: &str, path: &Path) -> OsString {
 impl Launch {
     /// `folder` is the account's own one; without it the app opens normally.
     pub fn of(app: App, program: PathBuf, folder: Option<&Path>) -> Launch {
-        let mut launch = Launch { program, args: vec![], env: vec![] };
-        if let Some(folder) = folder {
-            let window = app.window_folder(folder);
-            launch.args.push(join("--user-data-dir=", &window));
-            match app {
-                App::Claude => {}
-                App::Codex => launch.env = vec![("CODEX_HOME", codex_home(folder)), ("CODEX_ELECTRON_USER_DATA_PATH", window)],
-                App::VsCode => {
-                    launch.args.push(join("--shared-data-dir=", &vscode::shared(folder)));
-                    launch.env = vec![(CLAUDE_FOLDER, vscode::claude(folder))];
-                }
-            }
-        }
-        // An open VS Code would add an empty window instead of coming forward. On a Mac the normal
-        // one comes forward by itself.
-        if app == App::VsCode && (folder.is_some() || !cfg!(target_os = "macos")) {
-            launch.args.push("--reuse-window".into());
-        }
+        let told = match (folder, system::store_app(app)) {
+            (Some(folder), _) => app.told(folder),
+            (None, Some(id)) => return Launch::StoreApp(id),
+            // On a Mac the normal one comes forward by itself.
+            (None, None) if app == App::VsCode && !cfg!(target_os = "macos") => Told { args: vec![vscode::COME_FORWARD.into()], env: vec![] },
+            (None, None) => Told::default(),
+        };
         if cfg!(target_os = "macos") {
-            launch.through_open()
+            Launch::through_open(program, told)
         } else {
-            launch
+            Launch::Program(program, told)
         }
     }
 
     /// On a Mac, apps are started through `open`: -n starts another copy.
-    fn through_open(self) -> Launch {
-        let another = !self.args.is_empty();
+    fn through_open(program: PathBuf, told: Told) -> Launch {
+        let another = !told.args.is_empty();
         let mut args: Vec<OsString> = vec![];
         if another {
             args.push("-n".into());
         }
-        for (name, value) in &self.env {
-            args.extend(["--env".into(), join(&format!("{name}="), value)]);
+        for (name, value) in &told.env {
+            args.extend(["--env".into(), option(name, value)]);
         }
-        args.extend(["-a".into(), self.program.into_os_string()]);
+        args.extend(["-a".into(), program.into_os_string()]);
         if another {
             args.push("--args".into());
-            args.extend(self.args);
+            args.extend(told.args);
         }
-        Launch { program: "/usr/bin/open".into(), args, env: vec![] }
+        Launch::Program("/usr/bin/open".into(), Told { args, env: vec![] })
     }
 
     pub fn start(&self) -> io::Result<()> {
-        let mut command = Command::new(&self.program);
+        let (program, told) = match self {
+            Launch::StoreApp(id) => return system::start_store_app(id),
+            Launch::Program(program, told) => (program, told),
+        };
+        let mut command = Command::new(program);
         for name in not_to_pass_on(std::env::vars_os().map(|(name, _)| name)) {
             command.env_remove(name);
         }
-        if std::env::var_os(CLAUDE_FOLDER).is_some_and(|folder| is_an_accounts(Path::new(&folder))) {
-            command.env_remove(CLAUDE_FOLDER);
+        for (name, _) in std::env::vars_os().filter(|(name, value)| is_an_accounts(name, value)) {
+            command.env_remove(name);
         }
-        command.args(&self.args).envs(self.env.iter().map(|(name, value)| (name, value)));
+        command.args(&told.args).envs(told.env.iter().map(|(name, value)| (name, value)));
         system::start(&mut command)
     }
 }
 
-/// Whether this Claude folder is the one of a VS Code account: this program was then started from
-/// a terminal in there, and what it opens is for another account. One set by the user isn't.
-fn is_an_accounts(claude: &Path) -> bool {
-    claude.parent().is_some_and(|folder| vscode::claude(folder) == claude && App::VsCode.has_used(folder))
+/// Whether this variable leads into an account's folder: this program was then started from a
+/// terminal in there, and what it opens is for another account. One set by the user doesn't.
+fn is_an_accounts(name: &OsStr, value: &OsStr) -> bool {
+    Path::new(value).parent().is_some_and(|folder| {
+        let told = |app: App| app.told(folder).env.iter().any(|(n, v)| name == *n && value == v);
+        App::ALL.into_iter().any(|app| told(app) && app.has_used(folder))
+    })
 }
 
 /// Started from a terminal inside Claude, Codex or VS Code, this program is given what they tell their own
@@ -116,61 +113,66 @@ fn not_to_pass_on(names: impl Iterator<Item = OsString>) -> Vec<OsString> {
 mod tests {
     use super::*;
 
-    fn text(launch: &Launch) -> Vec<String> {
-        launch.args.iter().map(|a| a.to_string_lossy().into_owned()).collect()
+    /// All that the app hears, options and variables: on a Mac both are options of `open`.
+    fn heard(launch: &Launch) -> Vec<String> {
+        let Launch::Program(_, Told { args, env }) = launch else { return vec![] };
+        let env = env.iter().map(|(name, value)| option(name, value));
+        args.iter().cloned().chain(env).map(|text| text.to_string_lossy().into_owned()).collect()
+    }
+
+    fn told(name: &str, path: PathBuf) -> String {
+        option(name, &path).into_string().unwrap()
     }
 
     #[test]
     fn main_account_opens_the_app_untouched() {
         for app in App::ALL {
-            let launch = Launch::of(app, "program".into(), None);
-            assert!(launch.env.is_empty());
-            assert!(!text(&launch).iter().any(|a| a.contains("user-data-dir")));
+            let heard = heard(&Launch::of(app, "program".into(), None));
+            assert!(!heard.iter().any(|text| text.contains('=')), "{heard:?}");
         }
     }
 
     #[test]
     fn each_account_gets_its_own_folder() {
-        let claude = Launch::of(App::Claude, "program".into(), Some(Path::new("one")));
-        assert!(text(&claude).contains(&"--user-data-dir=one".to_string()));
-        let codex = Launch::of(App::Codex, "program".into(), Some(Path::new("two")));
-        let window = Path::new("two").join("window");
-        assert!(text(&codex).contains(&format!("--user-data-dir={}", window.display())));
-        let home = Path::new("two").join("home");
-        let told = codex.env.contains(&("CODEX_HOME", home.clone())) || text(&codex).contains(&format!("CODEX_HOME={}", home.display()));
-        assert!(told, "Codex must be told where its sign-in goes, or it would use the main one");
+        let folder = Path::new("one");
+        for app in App::ALL {
+            let heard = heard(&Launch::of(app, "program".into(), Some(folder)));
+            assert!(heard.contains(&told("--user-data-dir", app.window_folder(folder))), "{heard:?}");
+        }
+        let codex = heard(&Launch::of(App::Codex, "program".into(), Some(folder)));
+        assert!(codex.contains(&told("CODEX_HOME", folder.join("home"))), "Codex would use the main sign-in: {codex:?}");
+        assert!(codex.contains(&told("CODEX_ELECTRON_USER_DATA_PATH", folder.join("window"))), "{codex:?}");
     }
 
     #[test]
     fn a_vs_code_account_shares_no_sign_in_with_the_others() {
         let folder = Path::new("three");
-        let code = Launch::of(App::VsCode, "program".into(), Some(folder));
-        for (option, own) in [("--user-data-dir", "window"), ("--shared-data-dir", "shared")] {
-            assert!(text(&code).contains(&format!("{option}={}", folder.join(own).display())), "{option}");
-        }
-        let claude = folder.join("claude");
-        let told = code.env.contains(&("CLAUDE_CONFIG_DIR", claude.clone())) || text(&code).contains(&format!("CLAUDE_CONFIG_DIR={}", claude.display()));
-        assert!(told, "the Claude extension would use the normal account");
-        assert!(text(&code).contains(&"--reuse-window".to_string()));
+        let code = heard(&Launch::of(App::VsCode, "program".into(), Some(folder)));
+        assert!(code.contains(&told("--shared-data-dir", folder.join("shared"))), "{code:?}");
+        assert!(code.contains(&told("CLAUDE_CONFIG_DIR", folder.join("claude"))), "the Claude extension would use the normal account: {code:?}");
+        assert!(code.contains(&"--reuse-window".to_string()));
     }
 
     #[test]
-    fn a_vs_code_accounts_claude_folder_goes_no_further() {
-        let root = crate::testing::Folder::new();
-        let claude = vscode::claude(root.path());
-        assert!(!is_an_accounts(&claude), "a folder that the user chose");
-        std::fs::create_dir_all(root.path().join("window")).unwrap();
-        std::fs::write(root.path().join("window").join("Local State"), "{}").unwrap();
-        assert!(is_an_accounts(&claude));
-        assert!(!is_an_accounts(&root.path().join("other")));
+    fn an_accounts_folder_goes_no_further() {
+        for (app, name, inside) in [(App::VsCode, "CLAUDE_CONFIG_DIR", "claude"), (App::Codex, "CODEX_HOME", "home")] {
+            let name = OsStr::new(name);
+            let root = crate::testing::Folder::new();
+            let own = root.path().join(inside);
+            assert!(!is_an_accounts(name, own.as_os_str()), "a folder that the user chose");
+            root.used_by(app);
+            assert!(is_an_accounts(name, own.as_os_str()));
+            assert!(!is_an_accounts(name, root.path().join("other").as_os_str()));
+            assert!(!is_an_accounts(OsStr::new("ANOTHER"), own.as_os_str()));
+        }
     }
 
     #[test]
     fn mac_starts_another_copy_only_for_an_account_with_a_folder() {
-        let launch = |args: Vec<OsString>, env| Launch { program: "/Applications/X.app".into(), args, env }.through_open();
-        let one = launch(vec!["--flag".into()], vec![("A", "/b".into())]);
-        assert_eq!(text(&one), ["-n", "--env", "A=/b", "-a", "/Applications/X.app", "--args", "--flag"]);
-        assert_eq!(text(&launch(vec![], vec![])), ["-a", "/Applications/X.app"]);
+        let heard = |args, env| heard(&Launch::through_open("/Applications/X.app".into(), Told { args, env }));
+        let one = heard(vec!["--flag".into()], vec![("A", "/b".into())]);
+        assert_eq!(one, ["-n", "--env", "A=/b", "-a", "/Applications/X.app", "--args", "--flag"]);
+        assert_eq!(heard(vec![], vec![]), ["-a", "/Applications/X.app"]);
     }
 
     #[test]

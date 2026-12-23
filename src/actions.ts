@@ -5,11 +5,10 @@ import { $, icon, make, makeButton } from './dom.ts'
 import { ask, tell } from './messages.ts'
 import { closePopover, openPopover } from './popover.ts'
 import type { Account } from './rust.ts'
-import { accountById, appName, onChange, refresh, store, update } from './store.ts'
+import { accountById, appName, refresh, store, update } from './store.ts'
 
 /** How long an app may take to show up before the user is told. */
 const PATIENCE = 25_000
-const BIN: Partial<Record<string, string>> = { windows: 'Recycle Bin', macos: 'Bin' }
 
 export async function openAccount(id: string) {
   const account = accountById(id)
@@ -23,20 +22,19 @@ export async function openAccount(id: string) {
     })
     if (!again) return
   }
+  // Before Rust answers, so that a second click doesn't start the app twice.
+  if (account.status !== 'running') store.opening.set(id, Date.now() + PATIENCE)
+  update()
   try {
     await backend.open(id)
-    if (account.status !== 'running') store.opening.set(id, Date.now() + PATIENCE)
-    update()
   } catch (error) {
+    store.opening.delete(id)
     tell(`${account.name} didn't open`, String(error))
   }
   await refresh()
 }
 
-// An account that is running isn't being opened any more; one that takes too long didn't open.
-onChange(({ opening }) => {
-  for (const id of opening.keys()) if ((accountById(id)?.status ?? 'running') === 'running') opening.delete(id)
-})
+/** An app that is late may have opened all the same: only the app itself can say what went wrong. */
 export function giveUpOnLateOnes(now = Date.now()) {
   for (const [id, until] of store.opening) {
     if (now <= until) continue
@@ -44,7 +42,8 @@ export function giveUpOnLateOnes(now = Date.now()) {
     const account = accountById(id)
     if (!account) continue
     const app = appName(account.app)
-    tell(`${app} didn't open`, `Try again. If it still doesn't open, start ${app} the normal way to see what it says.`)
+    const text = `If its window is there already, all is well. Otherwise try again, or start ${app} the normal way to see what it says.`
+    tell(`${app} is taking long to open`, text)
   }
   update()
 }
@@ -54,7 +53,8 @@ export async function addAccount() {
   const installed = store.data.apps.filter((a) => a.installed)
   const start = installed.find((a) => a.id === store.filter) ?? installed[0]
   if (!start) {
-    tell('Nothing to open yet', 'Install Claude, Codex or VS Code on this computer, then add an account.')
+    const names = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(store.data.apps.map((a) => a.name))
+    tell('Nothing to open yet', `Install ${names} on this computer, then add an account.`)
     return
   }
   const { values, ...form } = newForm(store.data, installed, start)
@@ -69,7 +69,8 @@ export async function addAccount() {
     },
   })
   if (!added) return
-  store.page = 'accounts'
+  const { app } = values()
+  update({ page: 'accounts', filter: store.filter === app ? app : 'all' })
   await refresh()
   await openAccount(id)
 }
@@ -83,8 +84,9 @@ async function editAccount(account: Account) {
 }
 
 async function removeAccount({ id, name, app: appId, normal, status }: Account) {
+  if (!store.data) return
+  const { bin } = store.data
   const app = appName(appId)
-  const bin = BIN[store.data?.system ?? ''] ?? 'trash'
   if (status === 'running' && !normal) {
     const text = `Quit that ${app}, then remove the account. It may still be open near the clock or in the menu bar.`
     tell(`${name} is running`, text)
@@ -103,7 +105,8 @@ export function accountMenu(id: string, x: number, y: number) {
   const item = (picture: string, words: string, act: (account: Account) => unknown) => {
     const click = () => {
       closePopover({ backToOpener: true }) // where the keyboard is again once a dialog closes
-      act(account)
+      const now = accountById(id) // it may have changed since the menu was opened
+      if (now) act(now)
     }
     return makeButton({ class: 'row', role: 'menuitem', on: { click } }, icon(picture), make('span', {}, words))
   }

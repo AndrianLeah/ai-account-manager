@@ -12,7 +12,7 @@ pub struct Account {
     pub folder: Option<PathBuf>,
     #[serde(flatten)]
     pub look: Look,
-    /// Opened at least once, so its folder should be there.
+    /// Its app was started at least once, so its folder should be there.
     #[serde(default)]
     pub opened: bool,
 }
@@ -22,7 +22,7 @@ pub struct Account {
 pub enum Status {
     Running,
     Closed,
-    /// Never opened: the app will ask to sign in.
+    /// The app has never used its folder: it will ask to sign in.
     New,
     /// Its folder was deleted or can't be reached: the sign-in is gone with it.
     Missing,
@@ -40,7 +40,7 @@ impl Account {
             Status::Unavailable
         } else if folder.is_none_or(|f| self.app.has_used(f)) {
             Status::Closed
-        } else if self.opened {
+        } else if self.opened && folder.is_some_and(|f| !f.is_dir()) {
             Status::Missing
         } else {
             Status::New

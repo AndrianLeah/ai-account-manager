@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { account, boxOf, edit, expect, having, openMenu, test } from './fake.ts'
+import { said } from '../files.ts'
 
 const SIZES = ['small', 'medium', 'large'] as const
 const settings = (page: Page) => page.getByRole('button', { name: 'Settings' }).click()
@@ -174,12 +175,9 @@ test('a click elsewhere, or again on its button, closes a menu', async ({ page, 
 test('in the sidebar every app has its own icon', async ({ page, start }) => {
   await start()
   const icons = page.locator('#filters use')
-  expect(await icons.evaluateAll((all) => all.map((use) => use.getAttribute('href')))).toEqual([
-    '#people',
-    '#claude',
-    '#codex',
-    '#vscode',
-  ])
+  const names = await icons.evaluateAll((all) => all.map((use) => use.getAttribute('href') ?? ''))
+  expect(names).toEqual(['#people', ...said().apps.map((app) => `#${app.id}`)])
+  for (const name of names) await expect(page.locator(`symbol${name}`)).toHaveCount(1)
 })
 
 test('the sidebar hides, and the window has its buttons except on a Mac', async ({ page, start, calls }) => {

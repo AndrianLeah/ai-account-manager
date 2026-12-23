@@ -59,18 +59,33 @@ test('every word that Rust chooses from is one the window knows', () => {
   }
 })
 
-test('every command takes what the window gives it', () => {
-  const known = part(types, /export interface Commands \{([\s\S]*?)\n\}/)
-  const expected = [...known.matchAll(/^ {2}(\w+): \((?:\w+: \{(.*?)\})?\) =>/gm)].map(([, name, taken = '']) => [
-    name,
-    words(taken, /(\w+): /g),
-  ])
-  const command = /#\[tauri::command\(async\)\]\s*pub fn (\w+)\((.*?)\) *(?:->|\{)/g
-  const own = ['accounts', 'program'] // from Tauri, not from the window
-  const real = [...read('src-tauri/src/commands.rs').matchAll(command)].map(([, name, taken = '']) => [
-    name,
-    words(taken, /(\w+): /g).filter((argument) => !own.includes(argument)),
-  ])
+test('what the update check answers has just the types that the window expects', () => {
+  const rust = part(read('src-tauri/src/update.rs'), /fn the_window_is_told_in_these_words\(\) \{([\s\S]*?)\n {4}\}/)
+  const answers = words(rust, /r#"(.*?)"#/g)
+  assert.equal(answers.length, 2)
+  const check = (answer: string) =>
+    problems(`import type { Answer } from './rust.ts'\nexport const said: Answer = ${answer}`)
+  for (const answer of answers) assert.deepEqual(check(answer), [], answer)
+  assert.equal(check('{"result":"newer","version":"2.0.0"}').length, 1)
+})
+
+test('every command takes what the window gives it, and answers what it expects', () => {
+  /** What a type of Rust's is called in the window. The other names are the same in both. */
+  const names: Partial<Record<string, string>> = { String: 'string', bool: 'boolean', App: 'AppId', '()': 'void' }
+  const type = (rust: string) => names[rust] ?? rust.replace(/^update::/, '')
+  const fromTauri = ['Shared', 'AppHandle'] // these don't come from the window
+  const command = /#\[tauri::command\(async\)\]\s*pub fn (\w+)\((.*?)\) -> (?:Result<(.+), String>|(\w+)) \{/g
+  const real = [...read('src-tauri/src/commands.rs').matchAll(command)].map(([, name, taken = '', ...answer]) => {
+    const all = [...taken.matchAll(/(\w+): (\w+)/g)].filter(([, , kind = '']) => !fromTauri.includes(kind))
+    const given = all.map(([, argument, kind = '']) => `${argument}: ${type(kind)}`).join('; ')
+    return `${name}: ${given} => ${type(answer.join(''))}`
+  })
   assert.equal(real.length, 9)
-  assert.deepEqual(expected, real)
+
+  const known = part(types, /export interface Commands \{([\s\S]*?)\n\}/)
+  const expected = [...known.matchAll(/^ {2}(\w+): \((?:\w+: \{ (.*?) \})?\) => (.+)$/gm)]
+  assert.deepEqual(
+    expected.map(([, name, taken = '', answer]) => `${name}: ${taken} => ${answer}`),
+    real,
+  )
 })

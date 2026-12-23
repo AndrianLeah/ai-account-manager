@@ -6,6 +6,11 @@ const EDGE = 8
 /** `opener` is a selector: drawing the accounts again makes new buttons. */
 let opened: { popover: HTMLElement; opener: string } | null = null
 
+/** Says which button's menu is open, also on one that has just been drawn again. */
+export function markOpener() {
+  if (opened) find(opened.opener)?.setAttribute('aria-expanded', 'true')
+}
+
 export function closePopover({ backToOpener = false } = {}) {
   if (!opened) return
   const { popover, opener } = opened
@@ -21,7 +26,7 @@ export function openPopover(selector: string, opener: string, x: number, y: numb
   const popover = $(selector)
   opened = { popover, opener }
   popover.hidden = false
-  find(opener)?.setAttribute('aria-expanded', 'true')
+  markOpener()
   const { width, height } = popover.getBoundingClientRect()
   const inside = (wanted: number, length: number, room: number) =>
     `${Math.max(EDGE, Math.min(wanted, room - length - EDGE))}px`

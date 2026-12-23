@@ -30,9 +30,33 @@ pub fn places(app: App) -> Vec<PathBuf> {
 pub fn main_folder(app: App) -> Option<PathBuf> {
     match app {
         App::Claude => first_child(&local_data()?.join("Claude-Data"), "claude_"),
-        App::Codex => Some(first_child(&local_data()?.join("Packages"), "OpenAI.Codex_")?.join(r"LocalCache\Roaming\Codex\web\Codex")),
+        App::Codex => Some(first_child(&local_data()?.join("Packages"), CODEX)?.join(r"LocalCache\Roaming\Codex\web\Codex")),
         App::VsCode => Some(PathBuf::from(std::env::var_os("APPDATA")?).join("Code")),
     }
+}
+
+/// The app's id in the Start menu, for one that has to be started from there.
+///
+/// Codex names its window's folder after the program that starts it. Started through its alias it
+/// would use another folder than the normal one: a second Codex beside the user's own, which
+/// `main_folder` doesn't look at.
+pub fn store_app(app: App) -> Option<String> {
+    match app {
+        App::Codex => id_of(&local_data()?.join("Packages"), CODEX),
+        App::Claude | App::VsCode => None,
+    }
+}
+
+/// How the name of Codex's package starts.
+const CODEX: &str = "OpenAI.Codex_";
+
+/// An id is the package's name, which its folder has too, and which of its apps.
+fn id_of(packages: &Path, prefix: &str) -> Option<String> {
+    Some(format!("{}!App", first_child(packages, prefix)?.file_name()?.to_str()?))
+}
+
+pub fn start_store_app(id: &str) -> std::io::Result<()> {
+    shell_open(&format!(r"shell:AppsFolder\{id}"))
 }
 
 fn first_child(folder: &Path, prefix: &str) -> Option<PathBuf> {
@@ -40,15 +64,14 @@ fn first_child(folder: &Path, prefix: &str) -> Option<PathBuf> {
     children.map(|e| e.path()).find(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(prefix)))
 }
 
-pub fn not_found(app: App) -> String {
-    let name = app.name();
-    if app == App::VsCode {
-        return format!("{name} wasn't found. Install it, then open the account again. Its sign-ins are still here.");
+pub fn how_to_install(app: App) -> &'static str {
+    match app {
+        App::Claude | App::Codex => {
+            "Install it from the Microsoft Store. If it is already installed, turn it on in Windows Settings: \
+             Apps, Advanced app settings, App execution aliases."
+        }
+        App::VsCode => "Install it, then open the account again.",
     }
-    format!(
-        "{name} wasn't found. Install it from the Microsoft Store. If it is already installed, turn it on in Windows \
-         Settings: Apps, Advanced app settings, App execution aliases. The account's sign-in is still here."
-    )
 }
 
 /// The app holds `lockfile` open for writing for as long as it runs.
@@ -73,6 +96,9 @@ pub fn program_of(process: u32) -> Option<PathBuf> {
     (found != 0).then(|| String::from_utf16_lossy(&path[..length as usize]).into())
 }
 
+/// How this system calls the bin.
+pub const BIN: &str = "Recycle Bin";
+
 pub fn discard(folder: &Path) -> Result<(), String> {
     // The list of paths ends with an empty one.
     let from: Vec<u16> = folder.as_os_str().encode_wide().chain([0, 0]).collect();
@@ -87,19 +113,28 @@ pub fn discard(folder: &Path) -> Result<(), String> {
     if code == 0 && operation.fAnyOperationsAborted == 0 {
         Ok(())
     } else {
-        Err("The account's folder couldn't be moved to the Recycle Bin, so nothing was removed. Something may still be using it.".into())
+        Err("Something may still be using it.".into())
     }
 }
 
-/// Asks Windows itself, not a program looked for by name: another one could be found first.
 pub fn open_page(address: &str) -> bool {
+    shell_open(address).is_ok()
+}
+
+/// Asks Windows itself, not a program looked for by name: another one could be found first.
+fn shell_open(address: &str) -> std::io::Result<()> {
     let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
     let (verb, address) = (wide("open"), wide(address));
     let none = std::ptr::null();
     // SAFETY: both texts end with a zero and outlive the call; the rest may be null.
     let answer = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), address.as_ptr(), none, none, SW_SHOWNORMAL) };
-    // Anything up to 32 is an error.
-    answer as usize > 32
+    // Anything up to 32 is an error. These few have the numbers of Windows' own; the rest only mean
+    // something to who wrote ShellExecute.
+    match answer as usize {
+        33.. => Ok(()),
+        code @ 2..=5 => Err(std::io::Error::from_raw_os_error(code as i32)),
+        code => Err(std::io::Error::other(format!("Windows answered {code}."))),
+    }
 }
 
 /// How the name of this program's installer ends.
@@ -110,12 +145,37 @@ pub fn start_installer(file: &Path) -> std::io::Result<()> {
     super::start(Command::new(file).arg("/UPDATE"))
 }
 
-/// These leave something behind (an item in the Recycle Bin) or show for a moment on the screen,
-/// so they only run when asked for: `cargo test -- --ignored on_windows`.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::testing::Folder;
+
+    /// Codex's own name is how the name of another package starts too.
+    #[test]
+    fn a_store_app_is_known_by_its_packages_folder() {
+        let packages = Folder::new();
+        assert_eq!(id_of(packages.path(), CODEX), None);
+        for name in ["OpenAI.CodexPrimaryRuntime.v26_1a2b", "OpenAI.Codex_1a2b", "Other_1a2b"] {
+            std::fs::create_dir(packages.path().join(name)).unwrap();
+        }
+        assert_eq!(id_of(packages.path(), CODEX).as_deref(), Some("OpenAI.Codex_1a2b!App"));
+    }
+
+    #[test]
+    fn the_normal_codex_is_never_started_through_its_alias() {
+        for app in App::ALL {
+            let expected = app == App::Codex && main_folder(app).is_some();
+            assert_eq!(store_app(app).is_some(), expected, "{app:?}");
+        }
+    }
+
+    #[test]
+    fn an_app_that_isnt_there_is_an_error() {
+        assert_eq!(start_store_app("Nobody.Nothing_1a2b!App").unwrap_err().kind(), std::io::ErrorKind::NotFound);
+    }
+
+    // The ones below leave something behind (an item in the Recycle Bin) or show for a moment on the
+    // screen, so they only run when asked for: `cargo test -- --ignored on_windows`.
 
     #[test]
     #[ignore]
