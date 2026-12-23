@@ -7,8 +7,8 @@ use std::{env, fs, thread, time::Duration};
 
 fn main() {
     let told = env::args().find_map(|a| a.strip_prefix("--user-data-dir=").map(PathBuf::from));
-    // Without a folder it would be the normal sign-in, which the test never opens.
-    let Some(folder) = told else { return };
+    // Without a folder it is the normal sign-in, which the test never opens this way.
+    let Some(folder) = told else { return fs::write(env::current_exe().unwrap().with_extension("alone"), "").unwrap() };
     let names = ["CODEX_HOME", "CODEX_ELECTRON_USER_DATA_PATH"];
     let heard = env::vars().filter(|(name, value)| names.contains(&name.as_str()) || name.starts_with("CLAUDE") || value.contains("secret"));
     let mut heard: Vec<String> = heard.map(|(name, value)| format!("{name}={value}")).collect();

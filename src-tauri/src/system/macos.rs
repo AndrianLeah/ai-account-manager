@@ -1,6 +1,6 @@
 use super::home;
 use super::unix::folder_name;
-pub use super::unix::{is_locked, not_found};
+pub use super::unix::{how_to_install, is_locked, start_store_app, store_app};
 use crate::app::App;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -27,12 +27,14 @@ pub fn program_of(process: u32) -> Option<PathBuf> {
     (length > 0).then(|| String::from_utf8_lossy(&path[..length as usize]).into_owned().into())
 }
 
+/// How this system calls the bin.
+pub const BIN: &str = "Bin";
+
 pub fn discard(folder: &Path) -> Result<(), String> {
     let name = folder.file_name().ok_or("This folder has no name.")?.to_string_lossy().into_owned();
     let bin = home().ok_or("Your home folder wasn't found.")?.join(".Trash");
     let free = std::iter::once(name.clone()).chain((2..).map(|n| format!("{name} {n}"))).map(|n| bin.join(n)).find(|p| !p.exists());
-    std::fs::rename(folder, free.ok_or("The Bin can't be used.")?)
-        .map_err(|e| format!("The account's folder couldn't be moved to the Bin, so nothing was removed: {e}"))
+    std::fs::rename(folder, free.ok_or("There is no free name for it there.")?).map_err(|e| e.to_string())
 }
 
 pub fn open_page(address: &str) -> bool {

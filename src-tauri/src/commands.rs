@@ -55,12 +55,15 @@ pub struct Everything {
     view: View,
     version: &'static str,
     system: &'static str,
+    bin: &'static str,
     notice: Option<String>,
 }
 
 impl Everything {
     fn of(list: &mut Accounts, installed: &[App], used: &[App]) -> Everything {
-        let problem = list.add_used(used).err();
+        if let Err(problem) = list.add_used(used) {
+            list.notice(problem);
+        }
         let app = |a: App| ShownApp { id: a, name: a.name(), installed: installed.contains(&a), normal_free: used.contains(&a) && !list.has_normal(a) };
         Everything {
             accounts: list.all().iter().map(|a| ShownAccount::of(a, installed)).collect(),
@@ -74,7 +77,8 @@ impl Everything {
             view: list.view(),
             version: env!("CARGO_PKG_VERSION"),
             system: std::env::consts::OS,
-            notice: list.take_notice().or(problem),
+            bin: system::BIN,
+            notice: list.take_notice(),
         }
     }
 }
@@ -149,6 +153,7 @@ mod tests {
             account["status"] = "closed".into();
         }
         said["system"] = "windows".into();
+        said["bin"] = "Recycle Bin".into();
         said["version"] = "1.2.3".into();
 
         let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/ui/state.json");
@@ -172,6 +177,19 @@ mod tests {
         let offered: Vec<App> = shown.apps.iter().filter(|a| a.normal_free).map(|a| a.id).collect();
         assert_eq!(offered, [App::Codex], "Claude is on the list, and VS Code has never been used");
         assert!(shown.apps.iter().all(|a| a.installed));
+    }
+
+    /// The window asks how things are every moment: a notice that came back each time couldn't be dismissed.
+    #[test]
+    fn a_problem_that_stays_is_said_once() {
+        let folder = Folder::new();
+        let mut list = Accounts::load(folder.path());
+        std::fs::remove_dir_all(folder.path()).unwrap();
+        std::fs::write(folder.path(), "in the way").unwrap();
+        let mut said = || Everything::of(&mut list, &App::ALL, &[App::Claude]).notice;
+        assert!(said().is_some_and(|text| text.contains("couldn't be saved")));
+        assert_eq!(said(), None);
+        std::fs::remove_file(folder.path()).unwrap();
     }
 
     #[test]

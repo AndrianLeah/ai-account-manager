@@ -39,7 +39,10 @@ let waiting = false // a slow answer must not pile up more questions
 setInterval(async () => {
   if (document.hidden || waiting) return
   waiting = true
-  await refresh()
-  giveUpOnLateOnes()
-  waiting = false
+  try {
+    await refresh()
+    giveUpOnLateOnes()
+  } finally {
+    waiting = false
+  }
 }, POLL)

@@ -29,13 +29,28 @@ test('opens an account and shows how it goes', async ({ page, start, calls, fake
   await expect(account(page, 'Work')).toContainText('Running')
 })
 
+test('a second click while an app is being started does not start it again', async ({ page, start, calls, fake }) => {
+  await start()
+  await fake(() => window.fake.hold('open'))
+  const open = account(page, 'Work').locator('.account-open')
+  await open.click()
+  await expect(account(page, 'Work')).toContainText('Opening…')
+  await open.click()
+  await fake(() => {
+    delete window.fake.holds.open
+    window.fake.release?.()
+  })
+  await expect(account(page, 'Work')).toContainText('Opening…')
+  expect(await calls()).toEqual([['open', { id: 'id-1' }]])
+})
+
 test('says so when the app never shows up', async ({ page, start }) => {
   await page.clock.install()
   await start()
   await account(page, 'Work').locator('.account-open').click()
   await expect(account(page, 'Work')).toContainText('Opening…')
   await page.clock.runFor(30_000)
-  await expect(page.getByRole('dialog')).toContainText("Claude didn't open")
+  await expect(page.getByRole('dialog')).toContainText('Claude is taking long to open')
   await expect(account(page, 'Work')).toContainText('Closed')
 })
 
@@ -82,6 +97,35 @@ test('removing is confirmed, and Enter does not do it by itself', async ({ page,
   expect(await calls()).toEqual([['remove', { id: 'id-1' }]])
 })
 
+test('what is being removed cannot be cancelled half way', async ({ page, start, fake }) => {
+  await start()
+  await fake(() => window.fake.hold('remove'))
+  await openMenu(page, 'Work')
+  await page.getByRole('menuitem', { name: 'Remove' }).click()
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+  // Escape twice: browsers let a page refuse to close only once in a row.
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toContainText('Remove Work?')
+  await fake(() => window.fake.release?.())
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(account(page, 'Work')).toHaveCount(0)
+  await openMenu(page, 'Codex')
+  await page.getByRole('menuitem', { name: 'Edit' }).click()
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+})
+
+test('the menu acts on the account as it is now', async ({ page, start, fake }) => {
+  await start(having('Work', { status: 'running' }))
+  await openMenu(page, 'Work')
+  await fake(() => window.fake.change('Work', { status: 'closed' }))
+  await expect(account(page, 'Work')).toContainText('Closed')
+  await expect(page.getByRole('button', { name: 'More for Work' })).toHaveAttribute('aria-expanded', 'true')
+  await page.getByRole('menuitem', { name: 'Remove' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Remove Work?')
+})
+
 test('a running account has to be quit first; a normal sign-in is only taken off', async ({ page, start }) => {
   await start(having('Work', { status: 'running' }))
   await openMenu(page, 'Work')
@@ -103,6 +147,15 @@ test('the filters show one app at a time, and go when there is only one', async 
   await fake(() => (window.fake.data.accounts = window.fake.data.accounts.filter((a) => a.app === 'claude')))
   await expect(filters).toHaveCount(1)
   await expect(page.locator('.account')).toHaveCount(2)
+})
+
+test('when the app that is shown is the only one left, all of them are shown', async ({ page, start, fake }) => {
+  await start()
+  const filters = page.locator('#filters .row')
+  await filters.nth(2).click()
+  await fake(() => (window.fake.data.accounts = window.fake.data.accounts.filter((a) => a.app === 'codex')))
+  await expect(filters).toHaveCount(1)
+  await expect(filters).toHaveAttribute('aria-current', 'true')
 })
 
 for (const layout of ['grid', 'list'] as const) {

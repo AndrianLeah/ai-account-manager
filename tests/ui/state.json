@@ -348,6 +348,7 @@
       "kind": "abstract"
     }
   ],
+  "bin": "Recycle Bin",
   "colours": [
     {
       "name": "Terracotta",

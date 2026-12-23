@@ -1,6 +1,6 @@
 use super::home;
 use super::unix::folder_name;
-pub use super::unix::{is_locked, not_found};
+pub use super::unix::{how_to_install, is_locked, start_store_app, store_app};
 use crate::app::App;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -14,7 +14,9 @@ pub fn places(app: App) -> Vec<PathBuf> {
 }
 
 pub fn main_folder(app: App) -> Option<PathBuf> {
-    let settings = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| Some(home()?.join(".config")))?;
+    // Empty or relative, it counts as not set: so says its specification.
+    let chosen = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|folder| folder.is_absolute());
+    let settings = chosen.or_else(|| Some(home()?.join(".config")))?;
     Some(settings.join(folder_name(app)))
 }
 
@@ -23,9 +25,12 @@ pub fn program_of(process: u32) -> Option<PathBuf> {
     std::fs::read_link(format!("/proc/{process}/exe")).ok()
 }
 
+/// How this system calls the bin.
+pub const BIN: &str = "trash";
+
 pub fn discard(folder: &Path) -> Result<(), String> {
     let moved = Command::new("gio").args(["trash", "--"]).arg(folder).status().is_ok_and(|s| s.success());
-    moved.then_some(()).ok_or_else(|| "The account's folder couldn't be moved to the trash, so nothing was removed.".into())
+    moved.then_some(()).ok_or_else(|| "The command `gio trash` didn't work.".into())
 }
 
 pub fn open_page(address: &str) -> bool {

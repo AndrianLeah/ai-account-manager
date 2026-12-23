@@ -1,6 +1,7 @@
 //! How an account looks: an avatar (a picture, or the initials) and a colour.
 
-use serde::{Deserialize, Deserializer, Serialize};
+use super::or_default;
+use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
 
 /// The avatar of an account that shows the first letters of its name instead of a picture.
@@ -40,15 +41,11 @@ pub fn is_colour(text: &str) -> bool {
 #[serde(default)]
 pub struct Look {
     /// One of the avatars, or the initials.
+    #[serde(deserialize_with = "or_default")]
     pub avatar: String,
     /// As `#rrggbb`, in small letters. None: the one the avatar comes with.
-    #[serde(deserialize_with = "text_or_nothing")]
+    #[serde(deserialize_with = "or_default")]
     pub colour: Option<String>,
-}
-
-/// Anything else than a text counts as no colour, so that one odd value doesn't cost an account.
-fn text_or_nothing<'de, D: Deserializer<'de>>(from: D) -> Result<Option<String>, D::Error> {
-    Ok(serde_json::Value::deserialize(from)?.as_str().map(String::from))
 }
 
 impl Look {

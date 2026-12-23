@@ -1,5 +1,5 @@
 use super::*;
-use crate::testing::Folder;
+use crate::testing::{use_as, Folder};
 use std::collections::HashSet;
 use std::fs;
 use view::Size;
@@ -19,9 +19,7 @@ fn list_of<const N: usize>(root: &Folder, accounts: [(&str, App); N]) -> (Accoun
 fn use_folder(list: &mut Accounts, id: &str) -> PathBuf {
     let account = list.find(id).unwrap().clone();
     let folder = account.folder.unwrap();
-    let window = account.app.window_folder(&folder);
-    fs::create_dir_all(&window).unwrap();
-    fs::write(window.join("Local State"), "{}").unwrap();
+    use_as(account.app, &folder);
     list.change(|list| list.update(id, |a| a.opened = true)).unwrap();
     folder
 }
@@ -98,6 +96,8 @@ fn the_status_tells_what_happened_to_the_folder() {
     let folder = use_folder(&mut list, &id);
     assert_eq!(status(&list), Status::Closed);
     assert_eq!(list.find(&id).unwrap().status(&[App::Codex]), Status::Unavailable);
+    fs::remove_file(folder.join("Local State")).unwrap();
+    assert_eq!(status(&list), Status::New, "its folder is there, but the app never got as far as using it");
     delete(&folder).unwrap();
     assert_eq!(status(&list), Status::Missing);
     list.remove(&id, |_| panic!("there is nothing left to delete")).unwrap();
@@ -205,6 +205,35 @@ fn entries_from_a_newer_version_are_kept() {
     list.set_view(View { size: Size::Large, ..View::default() }).unwrap();
     assert!(fs::read_to_string(file::list(root.path())).unwrap().contains("Later"));
     assert_eq!(Accounts::load(root.path()).view().size, Size::Large);
+}
+
+/// A newer version may know one more app or layout. Going back from it must not cost the names.
+#[test]
+fn one_odd_value_doesnt_make_a_damaged_list() {
+    let odd = [
+        ("\"grid\"", "\"circle\""),
+        ("\"size\": \"medium\"", "\"size\": 3"),
+        ("\"known\": [", "\"known\": [\"another\","),
+        ("\"recent\": [", "\"recent\": [7,"),
+    ];
+    for (usual, odd) in odd {
+        let root = Folder::new();
+        let (mut list, _) = list_of(&root, [("Work", App::Claude)]);
+        list.add_used(&[App::Claude]).unwrap();
+        list.set_view(View { check_at_start: false, ..list.view() }).unwrap();
+        list.edit(&list.all()[0].id.clone(), "Work", Look { avatar: "cat".into(), colour: Some("#123456".into()) }).unwrap();
+        by_hand(&root, |text| {
+            assert!(text.contains(usual), "{usual} in {text}");
+            text.replacen(usual, odd, 1).replace(",\n  ]", "\n  ]")
+        });
+        let mut again = Accounts::load(root.path());
+        assert_eq!(again.take_notice(), None, "{odd}");
+        assert_eq!(again.all(), list.all(), "{odd}");
+        assert!(!again.view().check_at_start, "{odd}: a connection the user turned off");
+        again.set_view(again.view()).unwrap();
+        let saved = fs::read_to_string(file::list(root.path())).unwrap();
+        assert!(!odd.contains("another") || saved.contains("another"), "the newer version finds what it knew");
+    }
 }
 
 #[test]

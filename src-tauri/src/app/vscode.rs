@@ -7,13 +7,18 @@
 //! - `claude`: the sign-in, history and rules of the Claude extension. Sharing them, one copy would
 //!   show the account of the other.
 
+use super::launch::{option, Told};
 use super::App;
 use crate::system::{self, make_private};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// Tells the Claude extension where to keep everything, the sign-in too.
+pub const CLAUDE: &str = "CLAUDE_CONFIG_DIR";
 /// Set by the extension's own settings, these would choose another account than this one.
-const CHOOSES_AN_ACCOUNT: [&str; 3] = ["claudeCode.environmentVariables", "CLAUDE_CONFIG_DIR", "ANTHROPIC_"];
+const CHOOSES_AN_ACCOUNT: [&str; 3] = ["claudeCode.environmentVariables", CLAUDE, "ANTHROPIC_"];
+/// An open VS Code would add an empty window instead of coming forward.
+pub const COME_FORWARD: &str = "--reuse-window";
 
 pub fn shared(folder: &Path) -> PathBuf {
     folder.join("shared")
@@ -21,6 +26,12 @@ pub fn shared(folder: &Path) -> PathBuf {
 
 pub fn claude(folder: &Path) -> PathBuf {
     folder.join("claude")
+}
+
+pub fn told(folder: &Path) -> Told {
+    let window = App::VsCode.window_folder(folder);
+    let args = vec![option("--user-data-dir", &window), option("--shared-data-dir", &shared(folder)), COME_FORWARD.into()];
+    Told { args, env: vec![(CLAUDE, claude(folder))] }
 }
 
 /// VS Code writes the number of its process in `code.lock`. After a crash the file stays, and the
@@ -47,13 +58,14 @@ pub fn prepare(folder: &Path) -> Result<(), String> {
 }
 
 /// A new account starts with a copy of what the user is used to: VS Code's settings, shortcuts and
-/// snippets, and the rules for Claude. Never a file where either keeps sign-ins. Whatever can't be
-/// copied is only a default to set again, so it stops nothing.
+/// snippets, and the rules for Claude. Never a file where either keeps sign-ins, nor settings that
+/// choose an account or can't be read to find out. Whatever isn't copied is only a default to set
+/// again, so it stops nothing.
 fn start_like(folder: &Path, settings: Option<&Path>, rules: Option<&Path>) {
     let to = App::VsCode.window_folder(folder).join("User");
     if let Some(from) = settings {
-        let choosing = fs::read_to_string(from.join("settings.json")).is_ok_and(|text| CHOOSES_AN_ACCOUNT.iter().any(|c| text.contains(c)));
-        if !choosing {
+        let harmless = fs::read_to_string(from.join("settings.json")).is_ok_and(|text| !CHOOSES_AN_ACCOUNT.iter().any(|c| text.contains(c)));
+        if harmless {
             copy_new(&from.join("settings.json"), &to);
         }
         copy_new(&from.join("keybindings.json"), &to);
@@ -115,6 +127,17 @@ mod tests {
             start_like(&root.path().join("account"), Some(&root.path().join("User")), None);
             assert!(!root.path().join("account/window/User/settings.json").exists(), "{setting}");
         }
+    }
+
+    #[test]
+    fn settings_that_cant_be_read_arent_copied() {
+        let root = Folder::new();
+        let user = root.path().join("User");
+        fs::create_dir_all(&user).unwrap();
+        let in_two_bytes: Vec<u8> = "{ \"claudeCode.environmentVariables\": [\"é\"] }".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        fs::write(user.join("settings.json"), in_two_bytes).unwrap();
+        start_like(&root.path().join("account"), Some(&user), None);
+        assert!(!root.path().join("account/window/User/settings.json").exists(), "nobody knows which account they choose");
     }
 
     #[test]

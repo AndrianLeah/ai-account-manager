@@ -3,6 +3,7 @@
 //! The sign-ins live inside those folders (or in the system's keychain), written by the apps
 //! themselves. Nothing here opens them.
 
+mod codex;
 mod launch;
 mod vscode;
 
@@ -95,12 +96,7 @@ impl App {
         make_private(&self.window_folder(folder))?;
         match self {
             App::Claude => Ok(()),
-            App::Codex => {
-                let home = launch::codex_home(folder);
-                make_private(&home)?;
-                prefer_keychain(&home);
-                Ok(())
-            }
+            App::Codex => codex::prepare(folder),
             App::VsCode => vscode::prepare(folder),
         }
     }
@@ -111,37 +107,15 @@ fn is_used(window: &Path) -> bool {
     window.join("Local State").is_file()
 }
 
-/// Codex can keep its sign-in in a plain text file. A new account is told to use the system's
-/// credential store instead, when there is one. A file that is already there is left alone.
-fn prefer_keychain(home: &Path) {
-    use std::io::Write;
-    let file = std::fs::OpenOptions::new().write(true).create_new(true).open(home.join("config.toml"));
-    if let Ok(mut file) = file {
-        let _ = file.write_all(b"cli_auth_credentials_store = \"auto\"\n");
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::Folder;
-
-    #[test]
-    fn codex_settings_already_there_are_kept() {
-        let folder = Folder::new();
-        App::Codex.prepare(folder.path()).unwrap();
-        let file = launch::codex_home(folder.path()).join("config.toml");
-        assert!(std::fs::read_to_string(&file).unwrap().contains("\"auto\""));
-        std::fs::write(&file, "mine").unwrap();
-        App::Codex.prepare(folder.path()).unwrap();
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), "mine");
-    }
 
     #[test]
     #[cfg(unix)]
     fn only_this_user_can_open_an_accounts_folder() {
         use std::os::unix::fs::PermissionsExt;
-        let folder = Folder::new();
+        let folder = crate::testing::Folder::new();
         let account = folder.path().join("accounts").join("codex-1");
         App::Codex.prepare(&account).unwrap();
         for made in [&account, &account.join("window"), &account.join("home")] {

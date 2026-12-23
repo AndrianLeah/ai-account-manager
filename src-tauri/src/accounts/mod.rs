@@ -12,6 +12,7 @@ pub use view::View;
 use crate::app::App;
 use crate::system::{is_plain, real};
 use file::Saved;
+use serde::{de::DeserializeOwned, Deserialize, Deserializer};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
@@ -19,12 +20,17 @@ pub const MAX_NAME: usize = 40;
 /// How many of the user's own colours are kept to use again.
 pub const MAX_RECENT: usize = 8;
 
+/// Reads a value, or takes the usual one when it is odd: one odd value mustn't cost what is around it.
+fn or_default<'de, D: Deserializer<'de>, T: DeserializeOwned + Default>(from: D) -> Result<T, D::Error> {
+    Ok(serde_json::from_value(Value::deserialize(from)?).unwrap_or_default())
+}
+
 /// What is saved, and goes back to how it was when a change can't be.
 #[derive(Clone, Default)]
 struct Content {
     view: View,
     accounts: Vec<Account>,
-    known: Vec<App>,
+    known: Vec<String>,
     recent: Vec<String>,
 }
 
@@ -33,6 +39,8 @@ pub struct Accounts {
     content: Content,
     not_understood: Vec<Value>,
     notice: Option<String>,
+    /// The last notice that was taken.
+    told: Option<String>,
 }
 
 impl Accounts {
@@ -43,7 +51,7 @@ impl Accounts {
         recent.retain(|c| look::is_colour(c));
         recent.truncate(MAX_RECENT);
         let content = Content { view: saved.view, accounts: vec![], known: saved.known, recent };
-        let mut list = Accounts { root: root.to_path_buf(), content, not_understood: vec![], notice };
+        let mut list = Accounts { root: root.to_path_buf(), content, not_understood: vec![], notice, told: None };
         for value in saved.accounts {
             match serde_json::from_value::<Account>(value.clone()) {
                 Ok(account) if list.is_usable(&account) => list.content.accounts.push(account),
@@ -81,9 +89,17 @@ impl Accounts {
     pub fn recent(&self) -> &[String] {
         &self.content.recent
     }
-    /// What had to be repaired while loading, to tell the user once.
+    /// Something to tell the user, once: what had to be repaired while loading, or a problem.
     pub fn take_notice(&mut self) -> Option<String> {
-        self.notice.take()
+        let notice = self.notice.take()?;
+        self.told = Some(notice.clone());
+        Some(notice)
+    }
+    /// Leaves a problem for the next `take_notice`, unless it is the one the user has just heard.
+    pub fn notice(&mut self, problem: String) {
+        if self.told.as_ref() != Some(&problem) {
+            self.notice.get_or_insert(problem);
+        }
     }
     fn looks(&self) -> impl Iterator<Item = &Look> {
         self.all().iter().map(|a| &a.look)
@@ -112,13 +128,13 @@ impl Accounts {
 
     /// Puts the normal sign-in of each app that has one on the list, the first time it is seen.
     pub fn add_used(&mut self, used: &[App]) -> Result<(), String> {
-        let new: Vec<App> = used.iter().copied().filter(|a| !self.content.known.contains(a)).collect();
+        let new: Vec<App> = used.iter().copied().filter(|a| !self.content.known.iter().any(|id| id == a.id())).collect();
         if new.is_empty() {
             return Ok(());
         }
         self.change(|list| {
             for app in new {
-                list.content.known.push(app);
+                list.content.known.push(app.id().into());
                 if !list.has_normal(app) {
                     list.insert(list.free_name(app.name()), app, true, list.free_look());
                 }

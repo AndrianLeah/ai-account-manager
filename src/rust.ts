@@ -62,6 +62,8 @@ export interface Everything {
   view: View
   version: string
   system: string
+  /** How this system calls the place where deleted files go. */
+  bin: string
   /** Something to tell the user, once. */
   notice: string | null
 }
@@ -72,6 +74,7 @@ export interface Newer {
   version: string
   installs: boolean
 }
+export type Answer = { result: 'latest' } | Newer
 
 /** All that the window can ask for: what each command takes, and what it answers. */
 export interface Commands {
@@ -81,7 +84,7 @@ export interface Commands {
   edit: (account: { id: string; name: string; look: Look }) => void
   remove: (account: { id: string }) => void
   set_view: (change: { view: View }) => void
-  check_update: () => { result: 'latest' } | Newer
+  check_update: () => Answer
   show_update: () => void
   install_update: () => void
 }

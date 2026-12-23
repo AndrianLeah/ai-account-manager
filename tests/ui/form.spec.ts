@@ -23,6 +23,24 @@ test('adds an account with the look on offer and opens it', async ({ page, start
   ])
 })
 
+test('a new account is shown, whichever app was being looked at', async ({ page, start }) => {
+  await start()
+  const filter = (name: RegExp) => page.locator('#filters').getByRole('button', { name })
+  await filter(/Claude/).click()
+  await newAccount(page)
+  await page.getByLabel('Name').fill('Studio')
+  await choice(page, 'Codex').click()
+  await choice(page, 'Add and open').click()
+  await expect(account(page, 'Studio')).toBeVisible()
+  await expect(filter(/All/)).toHaveAttribute('aria-current', 'true')
+  await filter(/Codex/).click()
+  await newAccount(page)
+  await page.getByLabel('Name').fill('Another')
+  await page.keyboard.press('Enter')
+  await expect(account(page, 'Another')).toBeVisible()
+  await expect(filter(/Codex/)).toHaveAttribute('aria-current', 'true')
+})
+
 test('offers the sign-in an app already has, when it has one that is not on the list', async ({
   page,
   start,

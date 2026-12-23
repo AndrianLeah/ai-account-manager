@@ -20,6 +20,11 @@ interface Store {
 export const store: Store = { data: null, page: 'accounts', filter: 'all', opening: new Map() }
 
 export const accountById = (id: string) => store.data?.accounts.find((a) => a.id === id)
+/** The apps to choose from in the sidebar: the ones with an account, if there is a choice at all. */
+export function filterApps({ accounts, apps }: Data) {
+  const used = apps.filter((app) => accounts.some((a) => a.app === app.id))
+  return used.length > 1 ? used : []
+}
 export const appName = (id: AppId) => store.data?.apps.find((a) => a.id === id)?.name ?? id
 
 type Listener = (store: Store & { data: Data }) => void
@@ -27,13 +32,22 @@ const listeners: Listener[] = []
 /** Nothing is heard before Rust's first answer. */
 export const onChange = (listener: Listener) => listeners.push(listener)
 
+/** Leaves behind what a new answer has ended: a filter without a choice, and an app that is running by now. */
+function settle(data: Data) {
+  if (!filterApps(data).some((app) => app.id === store.filter)) store.filter = 'all'
+  for (const id of store.opening.keys()) {
+    if ((accountById(id)?.status ?? 'running') === 'running') store.opening.delete(id)
+  }
+}
+
 let drawn = ''
 /** Changes where the user is, or just draws again. Nothing is drawn when nothing is different. */
 export function update(change: Partial<Store> = {}) {
   Object.assign(store, change)
-  const { data, page, filter, opening } = store
+  const { data, page, opening } = store
   if (!data) return
-  const now = JSON.stringify([data, page, filter, [...opening.keys()]])
+  settle(data)
+  const now = JSON.stringify([data, page, store.filter, [...opening.keys()]])
   if (now === drawn) return
   drawn = now
   for (const listener of listeners) listener({ ...store, data })

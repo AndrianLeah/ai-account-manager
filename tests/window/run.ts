@@ -167,6 +167,20 @@ try {
   assert.equal(readFileSync(join(claudeFolder, 'CLAUDE.md'), 'utf8'), 'Be kind.')
   step('each app gets its own folder, and nothing of what this program was told')
 
+  // This Codex has an id that no app has, so Windows finds nothing to start.
+  const main = join(local, 'Packages/OpenAI.Codex_test/LocalCache/Roaming/Codex/web/Codex')
+  mkdirSync(main, { recursive: true })
+  writeFileSync(join(main, 'Local State'), '{}')
+  await status(page, 'Codex', 'Closed')
+  const normal = (await said(page)).accounts.find((a) => a.app === 'codex' && a.normal)
+  assert.ok(normal)
+  await mustRefuse(page, 'open', { id: normal.id }, /^Codex couldn't be opened/)
+  assert.ok(
+    !existsSync(join(apps, 'chatgpt-desktop.alone')),
+    'its alias would open another Codex beside the normal one',
+  )
+  step('the normal Codex is opened by Windows, as from the Start menu')
+
   const all = await said(page)
   assert.ok(!JSON.stringify(all).includes('accounts\\\\'), 'the window is not told where the folders are')
   const id = all.accounts.find((a) => a.name === 'Throwaway')?.id

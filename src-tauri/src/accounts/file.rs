@@ -3,8 +3,7 @@
 //! list is made again from the accounts' folders.
 
 use super::account::from_folder_name;
-use super::{Account, Look, View};
-use crate::app::App;
+use super::{or_default, Account, Look, View};
 use crate::system::make_private;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -12,15 +11,18 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 use std::{fs, io};
 
+/// Only the accounts have to be there. The rest is worth less than their names, so what can't be
+/// read of it, such as a choice that only a newer version has, starts again.
 #[derive(Default, Serialize, Deserialize)]
 pub struct Saved {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "or_default")]
     pub view: View,
-    /// Apps whose normal sign-in was already put on the list, so taking it off lasts.
-    #[serde(default)]
-    pub known: Vec<App>,
+    /// Ids of the apps whose normal sign-in was already put on the list, so taking it off lasts.
+    /// Text, to keep the ones of a newer version too.
+    #[serde(default, deserialize_with = "or_default")]
+    pub known: Vec<String>,
     /// Colours of the user's own, the last one first.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "or_default")]
     pub recent: Vec<String>,
     /// Read one by one: an entry this version doesn't understand is kept as it is.
     pub accounts: Vec<Value>,

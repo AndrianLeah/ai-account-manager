@@ -1,6 +1,7 @@
 //! What macOS and Linux have in common.
 
 use crate::app::App;
+use std::io;
 use std::path::Path;
 
 /// `SingletonLock` is a link to "computer-process id".
@@ -23,7 +24,15 @@ pub fn folder_name(app: App) -> &'static str {
     }
 }
 
-pub fn not_found(app: App) -> String {
-    let name = app.name();
-    format!("{name} wasn't found. Install it, then open the account again. Its sign-in is still here.")
+pub fn how_to_install(_: App) -> &'static str {
+    "Install it, then open the account again."
+}
+
+/// Only Windows starts some apps by an id.
+pub fn store_app(_: App) -> Option<String> {
+    None
+}
+
+pub fn start_store_app(_: &str) -> io::Result<()> {
+    Err(io::ErrorKind::Unsupported.into())
 }

@@ -3,8 +3,9 @@ import { art, crab, paint } from './art.ts'
 import { accountMenu, addAccount, openAccount } from './actions.ts'
 import { $, find, icon, make, makeButton } from './dom.ts'
 import { shownColour } from './look.ts'
+import { markOpener } from './popover.ts'
 import type { Account, Status } from './rust.ts'
-import { appName, onChange, store, update, type Data, type Filter } from './store.ts'
+import { appName, filterApps, onChange, store, update, type Data, type Filter } from './store.ts'
 
 const STATUS: Record<Status | 'opening', string> = {
   running: 'Running',
@@ -97,13 +98,11 @@ function keepingFocus(draw: () => void) {
   if (name && id && !focused()[name]) find(`[data-${name}="${CSS.escape(id)}"]`)?.focus()
 }
 
-onChange(({ data, page }) => {
-  const { accounts, apps, view } = data
-  const used = apps.filter((app) => accounts.some((a) => a.app === app.id))
-  if (!used.some((app) => app.id === store.filter)) store.filter = 'all'
+onChange(({ data, page, filter: chosen }) => {
+  const { accounts, view } = data
   const of = (id: Filter) => accounts.filter((a) => id === 'all' || a.app === id)
-  const filters = [{ id: 'all' as const, name: 'All' }, ...(used.length > 1 ? used : [])]
-  const shown = of(store.filter)
+  const filters = [{ id: 'all' as const, name: 'All' }, ...filterApps(data)]
+  const shown = of(chosen)
 
   $('#accounts-page').hidden = page !== 'accounts'
   $('#accounts-page .page-inner').classList.toggle('centred', view.layout === 'grid' && view.centred)
@@ -112,4 +111,5 @@ onChange(({ data, page }) => {
     $('#filters').replaceChildren(...filters.map((filter) => filterRow(filter, of(filter.id).length)))
     $('#accounts').replaceChildren(...(shown.length ? shown.map((a) => accountItem(a, data)) : [firstCard()]))
   })
+  markOpener()
 })
