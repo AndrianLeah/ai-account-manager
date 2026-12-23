@@ -9,6 +9,8 @@ It opens Claude Desktop, Codex and VS Code with the account the user chooses. Ev
 - The window reaches nothing by itself. A new command goes in `commands.rs`, `build.rs`, `capabilities/default.json` and `src/rust.ts`; tests compare the four.
 - A folder is deleted only through `may_discard` and only to the bin. A path from the list is never trusted.
 - An app is started only through `app/launch.rs`, which leaves out what one of the apps told this program.
+- An app counts as running while it holds the lock in the folder this program looks at, so it has to be started in the way that makes it use that folder. Codex on Windows names its normal folder after the program that starts it: the normal one is opened by its id, as from the Start menu, and never through its alias, which would open a second Codex that is never seen running.
+- One odd value in the list costs only itself. What a newer version wrote there is kept, or starts again, and never makes the list count as damaged.
 - Every VS Code account has its own `--user-data-dir`, `--shared-data-dir` and `CLAUDE_CONFIG_DIR`. Copies that share the second delete each other's GitHub sign-in, and copies that share the third show each other's Claude account.
 - A new account starts only with the copies that `app/vscode.rs` names, never with a file where an app keeps sign-ins.
 - An app that is installed isn't an app that has been used. The list and the form offer a normal sign-in only for the ones in `App::used`.
@@ -32,6 +34,13 @@ Logic that needs no screen (`colour.ts`, `look.ts`, `navigation.ts`) stays free 
 `tsc` makes `ui/js/` by only taking the types away; building, running and testing the window do that first. It isn't in the repository, so never change it by hand. `src/rust.ts` has the types of all that Rust and the window say to each other. Give a thing its real type instead of going around the checks with `any`, `!` or `as`.
 
 Scripts, tests and design tokens are TypeScript too, and Node runs them as they are. JavaScript is left only in `eslint.config.js` and in `design/avatars/avatars.js`, which VectorCraft runs.
+
+## Adding an app
+
+1. Look first, with a throwaway folder: which option or variable gives the app a folder of its own, which file it holds there while it runs, and which folder it uses when it is opened the normal way.
+2. Add it to `App` in `app/mod.rs`. The compiler then names every place that has to know it, one system at a time. What is particular to it goes in a file of its own, as in `app/codex.rs` and `app/vscode.rs`.
+3. Add it to `AppId` in `src/rust.ts`, and its icon to `ui/index.html` as `<symbol id="…">`, with the app's id. The tests fail until both are there.
+4. Add it to `tests/window/run.ts`, with the stand-in in its place.
 
 ## Design system
 

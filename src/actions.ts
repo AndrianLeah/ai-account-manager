@@ -53,7 +53,8 @@ export async function addAccount() {
   const installed = store.data.apps.filter((a) => a.installed)
   const start = installed.find((a) => a.id === store.filter) ?? installed[0]
   if (!start) {
-    tell('Nothing to open yet', 'Install Claude, Codex or VS Code on this computer, then add an account.')
+    const names = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(store.data.apps.map((a) => a.name))
+    tell('Nothing to open yet', `Install ${names} on this computer, then add an account.`)
     return
   }
   const { values, ...form } = newForm(store.data, installed, start)

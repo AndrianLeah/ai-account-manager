@@ -8,7 +8,7 @@ mod launch;
 mod vscode;
 
 use crate::system::{self, make_private, real};
-use launch::Launch;
+use launch::{option, Launch, Told};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -65,6 +65,15 @@ impl App {
         match self {
             App::Claude => folder.to_path_buf(),
             App::Codex | App::VsCode => folder.join("window"),
+        }
+    }
+
+    /// What makes the app use an account's own folder.
+    fn told(self, folder: &Path) -> Told {
+        match self {
+            App::Claude => Told { args: vec![option("--user-data-dir", &self.window_folder(folder))], env: vec![] },
+            App::Codex => codex::told(folder),
+            App::VsCode => vscode::told(folder),
         }
     }
 

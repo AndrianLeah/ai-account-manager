@@ -85,6 +85,7 @@ test('with no app installed it says what to do', async ({ page, start }) => {
   await start((data) => data.apps.forEach((app) => (app.installed = false)))
   await newAccount(page)
   await expect(dialog(page)).toContainText('Nothing to open yet')
+  await expect(dialog(page)).toContainText('Install Claude, Codex or VS Code on this computer')
 })
 
 test('what is wrong is said in the form, which stays as it was', async ({ page, start, fake }) => {

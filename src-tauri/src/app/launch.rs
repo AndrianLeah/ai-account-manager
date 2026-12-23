@@ -1,6 +1,6 @@
 //! What to start, worked out before anything runs so that tests can read it.
 
-use super::{codex, vscode, App};
+use super::{vscode, App};
 use crate::system;
 use std::ffi::{OsStr, OsString};
 use std::io;
@@ -32,16 +32,12 @@ pub fn option(name: &str, path: &Path) -> OsString {
 impl Launch {
     /// `folder` is the account's own one; without it the app opens normally.
     pub fn of(app: App, program: PathBuf, folder: Option<&Path>) -> Launch {
-        let told = match (app, folder) {
-            (App::Claude, Some(folder)) => Told { args: vec![option("--user-data-dir", &app.window_folder(folder))], env: vec![] },
-            (App::Codex, Some(folder)) => codex::told(folder),
-            (App::VsCode, Some(folder)) => vscode::told(folder),
+        let told = match (folder, system::store_app(app)) {
+            (Some(folder), _) => app.told(folder),
+            (None, Some(id)) => return Launch::StoreApp(id),
             // On a Mac the normal one comes forward by itself.
-            (App::VsCode, None) if !cfg!(target_os = "macos") => Told { args: vec![vscode::COME_FORWARD.into()], env: vec![] },
-            (_, None) => match system::store_app(app) {
-                Some(id) => return Launch::StoreApp(id),
-                None => Told::default(),
-            },
+            (None, None) if app == App::VsCode && !cfg!(target_os = "macos") => Told { args: vec![vscode::COME_FORWARD.into()], env: vec![] },
+            (None, None) => Told::default(),
         };
         if cfg!(target_os = "macos") {
             Launch::through_open(program, told)
@@ -77,10 +73,8 @@ impl Launch {
         for name in not_to_pass_on(std::env::vars_os().map(|(name, _)| name)) {
             command.env_remove(name);
         }
-        for name in [codex::HOME, vscode::CLAUDE] {
-            if std::env::var_os(name).is_some_and(|folder| is_an_accounts(name, &folder)) {
-                command.env_remove(name);
-            }
+        for (name, _) in std::env::vars_os().filter(|(name, value)| is_an_accounts(name, value)) {
+            command.env_remove(name);
         }
         command.args(&told.args).envs(told.env.iter().map(|(name, value)| (name, value)));
         system::start(&mut command)
@@ -89,11 +83,10 @@ impl Launch {
 
 /// Whether this variable leads into an account's folder: this program was then started from a
 /// terminal in there, and what it opens is for another account. One set by the user doesn't.
-fn is_an_accounts(name: &str, value: &OsStr) -> bool {
-    let value = Path::new(value);
-    value.parent().is_some_and(|folder| {
-        let told = [(App::Codex, codex::told(folder)), (App::VsCode, vscode::told(folder))];
-        told.iter().any(|(app, told)| told.env.iter().any(|(n, v)| *n == name && v == value) && app.has_used(folder))
+fn is_an_accounts(name: &OsStr, value: &OsStr) -> bool {
+    Path::new(value).parent().is_some_and(|folder| {
+        let told = |app: App| app.told(folder).env.iter().any(|(n, v)| name == *n && value == v);
+        App::ALL.into_iter().any(|app| told(app) && app.has_used(folder))
     })
 }
 
@@ -162,14 +155,15 @@ mod tests {
 
     #[test]
     fn an_accounts_folder_goes_no_further() {
-        for (app, name, inside) in [(App::VsCode, vscode::CLAUDE, "claude"), (App::Codex, codex::HOME, "home")] {
+        for (app, name, inside) in [(App::VsCode, "CLAUDE_CONFIG_DIR", "claude"), (App::Codex, "CODEX_HOME", "home")] {
+            let name = OsStr::new(name);
             let root = crate::testing::Folder::new();
             let own = root.path().join(inside);
             assert!(!is_an_accounts(name, own.as_os_str()), "a folder that the user chose");
             root.used_by(app);
             assert!(is_an_accounts(name, own.as_os_str()));
             assert!(!is_an_accounts(name, root.path().join("other").as_os_str()));
-            assert!(!is_an_accounts("ANOTHER", own.as_os_str()));
+            assert!(!is_an_accounts(OsStr::new("ANOTHER"), own.as_os_str()));
         }
     }
 

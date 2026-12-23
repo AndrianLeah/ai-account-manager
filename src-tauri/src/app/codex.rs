@@ -7,9 +7,9 @@ use crate::system::make_private;
 use std::path::{Path, PathBuf};
 
 /// Tells Codex and its tools where the sign-in and the settings are.
-pub const HOME: &str = "CODEX_HOME";
+const HOME: &str = "CODEX_HOME";
 
-pub fn home(folder: &Path) -> PathBuf {
+fn home(folder: &Path) -> PathBuf {
     folder.join("home")
 }
 

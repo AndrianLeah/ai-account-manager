@@ -14,7 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Tells the Claude extension where to keep everything, the sign-in too.
-pub const CLAUDE: &str = "CLAUDE_CONFIG_DIR";
+const CLAUDE: &str = "CLAUDE_CONFIG_DIR";
 /// Set by the extension's own settings, these would choose another account than this one.
 const CHOOSES_AN_ACCOUNT: [&str; 3] = ["claudeCode.environmentVariables", CLAUDE, "ANTHROPIC_"];
 /// An open VS Code would add an empty window instead of coming forward.
