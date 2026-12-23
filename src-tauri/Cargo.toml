@@ -1,6 +1,6 @@
 [package]
 name = "ai-account-manager"
-version = "0.1.1"
+version = "0.1.2"
 description = "Opens Claude, Codex and VS Code with the account you choose, several at the same time"
 edition = "2021"
 license = "MIT"

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2
+
+- On Windows, the normal Codex opens as it does from the Start menu, and is seen running. Before, a second copy opened beside it and the program said that Codex hadn't opened.
+- An app that is slow to open is said to be taking long, not to have failed, and a second click no longer opens it twice.
+- One odd value no longer makes the whole list of accounts count as damaged, and "Folder missing" is said only when the folder is missing.
+- VS Code settings that can't be read aren't copied to a new account, since they may choose another one.
+- A new account is shown whichever app you were looking at, a notice you dismiss stays away, and an account that is being removed can't be cancelled half way.
+
 ## 0.1.1
 
 - The list starts with the apps you already use, not with every app that is installed. The others join it once you have used them.
